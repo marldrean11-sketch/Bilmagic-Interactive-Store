@@ -1,0 +1,5 @@
+// Capture cards from the same display renderer, without menu chrome.
+const {chromium}=require('playwright-core'),fs=require('node:fs');
+(async()=>{const b=await chromium.launch({channel:'chrome'});try{const p=await b.newPage({viewport:{width:1120,height:630}});p.on('pageerror',e=>{throw e});await p.goto('http://127.0.0.1:4291/bilmagic-landing.html');await p.click('#explore-warehouse');await p.click('#tour-pause');for(let i=0;i<4;i++){
+ await p.selectOption('#tour-map',String(i));const data=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=560;c.height=315;c.getContext('2d').drawImage(document.querySelector('#warehouse-live'),0,0,560,315);return c.toDataURL('image/webp',.9).split(',')[1]});fs.writeFileSync(`bilmagic-media/map-${i}.webp`,Buffer.from(data,'base64'));
+}}finally{await b.close()}})();

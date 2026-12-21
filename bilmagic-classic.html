@@ -1,0 +1,2883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="bilmagic-media/bilmagic-icon.svg" type="image/svg+xml">
+<title>Pack &amp; Ship | BILMAGIC</title>
+<script src="bilmagic-save-transfer.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #142a25;
+    --muted: #53645a;
+    --line: #deded0;
+    --paper: #f4f2e7;
+    --panel: #fffdf6;
+    --header: #122d26;
+    --header-ink: #fffcf0;
+    --header-muted: #d5dfcc;
+    --accent: #f9a158;
+    --accent-hover: #ffb476;
+    --accent-border: #d48140;
+    --accent-ink: #142a25;
+    --highlight: #cae9aa;
+    --focus: #356e61;
+    --control: #fffdf7;
+    --control-border: #c9cfc0;
+    --selection: #e8f0dc;
+    --selection-border: #668360;
+    --feedback: #36584a;
+    --error: #862f24;
+    --bench: #e9e9d9;
+    --bench-pattern: radial-gradient(#a5ae9a 1px, transparent 1px);
+    --bench-scale: 13px 13px;
+    --bench-light: radial-gradient(ellipse at center, #fffbe0bb, transparent 66%);
+    --carton: #edcea3;
+    --carton-edge: #aa7749;
+    --carton-rim: #bc8e60;
+    --grid: #a47c518a;
+    --fit: #82b16f70;
+    --blocked: #c4544866;
+    --grab: #fff8d6b0;
+    --gift-card: #f7edf2;
+    --gift-border: #ddcbd5;
+    --gift-ink: #704563;
+  }
+  :root[data-theme="night"] {
+    color-scheme: dark;
+    --ink: #f1f5ff;
+    --muted: #b4c3df;
+    --line: #3c4d72;
+    --paper: #101725;
+    --panel: #1b2740;
+    --header: linear-gradient(110deg, #11162b 25%, #293461);
+    --header-ink: #f0f4ff;
+    --header-muted: #c8d5f4;
+    --accent: #8af0e0;
+    --accent-hover: #b0faef;
+    --accent-border: #55bfb0;
+    --accent-ink: #15213c;
+    --highlight: #bacaff;
+    --focus: #9aebf0;
+    --control: #23314f;
+    --control-border: #586d97;
+    --selection: #364975;
+    --selection-border: #9baff5;
+    --feedback: #a4ecd4;
+    --error: #ffb6ae;
+    --bench: #151e34;
+    --bench-pattern: linear-gradient(#53659250 1px, transparent 1px), linear-gradient(90deg, #53659250 1px, transparent 1px);
+    --bench-scale: 18px 18px;
+    --bench-light: linear-gradient(90deg, transparent 25%, #78dfeb05 44%, #78dfeb33 49%, #a3f9f63d 50%, transparent 54%);
+    --carton: #354975;
+    --carton-edge: #536a9d;
+    --carton-rim: #748abb;
+    --grid: #a0b5e1a0;
+    --fit: #5bf5ca80;
+    --blocked: #ff8e978f;
+    --grab: #c4d6ffc0;
+    --gift-card: #382e4a;
+    --gift-border: #655475;
+    --gift-ink: #f3c6e6;
+  }
+  :root[data-theme="studio"] {
+    --ink: #462537;
+    --muted: #705264;
+    --line: #e6ccd9;
+    --paper: #faedf2;
+    --panel: #fff9fb;
+    --header: linear-gradient(110deg, #47223b 25%, #763953);
+    --header-ink: #fff6fb;
+    --header-muted: #f7dce9;
+    --accent: #f8b8cf;
+    --accent-hover: #ffd1e0;
+    --accent-border: #bc7390;
+    --accent-ink: #452039;
+    --highlight: #f9d89e;
+    --focus: #8b426e;
+    --control: #fff5fa;
+    --control-border: #d9afc5;
+    --selection: #fae0ea;
+    --selection-border: #a56182;
+    --feedback: #6e3954;
+    --error: #8b263f;
+    --bench: #f0d9e4;
+    --bench-pattern: repeating-linear-gradient(135deg, #aa638831 0 1px, transparent 1px 9px);
+    --bench-scale: auto;
+    --bench-light: radial-gradient(ellipse at center, #fff2ccab, transparent 65%);
+    --carton: #efc5bc;
+    --carton-edge: #aa6172;
+    --carton-rim: #c67e8b;
+    --grid: #9d596e9e;
+    --fit: #8db08e9c;
+    --blocked: #b4375a78;
+    --grab: #fff6d8b0;
+    --gift-card: #fae8f1;
+    --gift-border: #e2bed1;
+    --gift-ink: #713e5d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  button, select { font: inherit; }
+  button { color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .masthead :focus-visible { outline-color: var(--highlight); }
+  .wrap { width: min(1152px, calc(100% - 48px)); margin-inline: auto; }
+  .masthead { position: relative; isolation: isolate; background: var(--header); color: var(--header-ink); padding: 17px 0 62px; }
+  .scenery {
+    position: absolute; z-index: -1; inset: 68px 0 23px 34%; overflow: hidden; container-type: inline-size;
+    pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 22%, #000 82%, transparent);
+  }
+  .equipment-backdrop {
+    position: absolute; z-index: -1; inset: 64px 0 28px 36%; overflow: hidden; container-type: inline-size;
+    pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 85%, transparent);
+  }
+  .equipment-backdrop .fit-gear {
+    top: var(--lane); left: 0;
+    animation: equipment-drift var(--pace) var(--offset) linear infinite;
+  }
+  .equipment-backdrop .case { --lane: 19%; --pace: 9s; --offset: -2s; }
+  .equipment-backdrop .chalk { --lane: 45%; --pace: 10.5s; --offset: -5s; }
+  .equipment-backdrop .glove { --lane: 29%; --pace: 8.5s; --offset: -6s; }
+  .equipment-backdrop .balls { --lane: 58%; --pace: 11s; --offset: -8.5s; }
+  .scenery::before, .scenery::after { content: ''; position: absolute; }
+  .scenery::before {
+    inset: auto 0 14px; height: 15px; border-block: 1px solid #b3d1b039;
+    background: repeating-linear-gradient(90deg, #b3d1b030 0 1px, transparent 1px 16px);
+    animation: scenery-belt 1.6s linear infinite;
+  }
+  .scenery::after { display: none; }
+  .scenery span {
+    --offset: -1.5s;
+    --size: .9;
+    --slot: 14%;
+    --altitude: 42%;
+    position: absolute; left: 0; bottom: 31px; width: 64px; height: 43px; border-radius: 6px 6px 3px 3px;
+    border: 1px solid #e2c09b54; opacity: .52;
+    background: linear-gradient(#faf4dc8c, #faf4dc8c) 42px 22px / 14px 9px no-repeat,
+      linear-gradient(90deg, #9f674800 39%, #f1c88f9e 39% 57%, #9f674800 57%), #9f67489c;
+    box-shadow: inset 0 -5px #120e0930;
+    animation: scenery-conveyor 23s var(--offset) linear infinite;
+  }
+  .scenery span:nth-child(2) { --offset: -7s; --size: .64; --slot: 38%; --altitude: 67%; }
+  .scenery span:nth-child(3) { --offset: -12.5s; --size: 1.08; --slot: 63%; --altitude: 31%; }
+  .scenery span:nth-child(4) { --offset: -18s; --size: .75; --slot: 85%; --altitude: 59%; }
+  :root[data-theme="night"] .scenery::before {
+    inset: 12% 0 1px; height: auto; border: 0; opacity: .5;
+    background: linear-gradient(#506aa447 1px, transparent 1px), linear-gradient(90deg, #506aa447 1px, transparent 1px);
+    background-size: 26px 26px; mask-image: linear-gradient(transparent, #000); animation: none;
+  }
+  :root[data-theme="night"] .scenery::after {
+    display: block; top: 12%; left: 0; width: 86px; height: 88%; opacity: .62;
+    background: linear-gradient(90deg, transparent, #7de4ea30 74%, #a4f7ed86 98%, transparent);
+    animation: scenery-scan 16s -5s linear infinite;
+  }
+  :root[data-theme="night"] .scenery span {
+    left: var(--slot); bottom: var(--altitude); width: 6px; height: 6px; border: 0; border-radius: 50%;
+    background: #bafff1; box-shadow: 0 0 12px 2px #95f9ff6e; animation: scenery-beacon 5s var(--offset) ease-in-out infinite;
+  }
+  :root[data-theme="studio"] .scenery::before {
+    inset: 38% -5% 0 9%; height: auto; border: 1px dashed #ffccd243; border-radius: 50%;
+    background: none; transform: rotate(-7deg); animation: none;
+  }
+  :root[data-theme="studio"] .scenery span {
+    bottom: var(--altitude); width: 66px; height: 16px; border: 0; border-radius: 67% 24% 58% 28%; opacity: .51;
+    background: linear-gradient(135deg, #f7c49c, #f5a3c5 58%, #ffd6ce 70%, #cf7fa6);
+    box-shadow: none; animation: scenery-ribbon 24s var(--offset) ease-in-out infinite;
+  }
+  .top, .hero, .panel-head, .actions, .rack-head, .stats { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .top { padding-bottom: 15px; border-bottom: 1px solid #ffffff29; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; }
+  .brand-icon { display: grid; place-items: center; width: 31px; height: 31px; background: var(--accent); color: var(--accent-ink); border-radius: 7px; }
+  .brand-icon svg { width: 20px; height: 20px; }
+  .brand span span { font-size: 12px; color: var(--header-muted); font-weight: 500; }
+  .header-tools { display: flex; justify-content: end; gap: 6px; flex-wrap: wrap; }
+  .help { color: inherit; border: 1px solid #ffffff53; background: none; border-radius: 7px; padding: 5px 10px; }
+  .help:hover { background: #ffffff1c; }
+  .audio-toggle { white-space: nowrap; }
+  .audio-state { font-size: 11px; color: var(--highlight); }
+  .audio-toggle[aria-pressed="false"] .audio-state { color: var(--header-muted); }
+  .theme-trigger { display: inline-flex; align-items: center; gap: 7px; }
+  .theme-trigger::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .hero { padding-top: 25px; align-items: end; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(44px, 6.1vw, 83px); font-weight: 850; letter-spacing: -.06em; line-height: .95; }
+  h1 span { color: var(--highlight); }
+  .hero p { color: var(--header-muted); margin-top: 13px; }
+  .stats { justify-content: start; gap: 0; background: #ffffff0c; border: 1px solid #ffffff33; border-radius: 10px; }
+  .stat { padding: 9px clamp(10px, 2vw, 22px); white-space: nowrap; min-width: 82px; }
+  .stat + .stat { border-left: 1px solid #ffffff28; }
+  .stat span, .eyebrow { display: block; font: 700 11px/1.35 ui-monospace, Consolas, monospace; letter-spacing: .095em; text-transform: uppercase; }
+  .stat span { color: var(--header-muted); }
+  .stat strong { font: 700 23px/1.25 ui-monospace, Consolas, monospace; }
+  #time.urgent { color: var(--accent); }
+  #time.critical { display: inline-block; animation: timer-pulse 1s ease-in-out infinite; }
+  .layout { position: relative; z-index: 1; margin-top: -35px; display: grid; grid-template-columns: minmax(245px, .77fr) minmax(0, 1.85fr); align-items: start; gap: 18px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 6px 17px #22311d09; min-width: 0; }
+  .manifest, .station { padding: clamp(14px, 2.15vw, 25px); }
+  h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.04em; }
+  .eyebrow { color: var(--muted); }
+  .manifest h2 { margin-top: 5px; }
+  .manifest ul { list-style: none; margin: 17px 0; padding: 0; border-top: 1px solid var(--line); }
+  .manifest li { display: flex; gap: 10px; align-items: center; min-height: 47px; border-bottom: 1px solid var(--line); }
+  .manifest li small { display: block; color: var(--muted); font-size: 12px; }
+  .check { width: 21px; height: 21px; border: 1px solid var(--control-border); border-radius: 5px; flex: none; text-align: center; line-height: 19px; }
+  .check.done { background: var(--highlight); border-color: var(--selection-border); color: var(--accent-ink); }
+  .gift-requests { margin: 0 0 17px; padding: 10px 12px 3px; border: 1px solid var(--gift-border); border-radius: 9px; background: var(--gift-card); }
+  .gift-requests .eyebrow { margin: 0; color: var(--gift-ink); }
+  .gift-requests ul { margin: 6px 0 0; border-top-color: var(--gift-border); }
+  .gift-requests li { min-height: 0; padding: 7px 0; border-bottom-color: var(--gift-border); }
+  .gift-requests li:last-child { border-bottom: 0; }
+  .cartons { display: grid; gap: 6px; margin-top: 8px; }
+  .carton { display: flex; align-items: center; gap: 9px; text-align: left; padding: 7px 9px; background: var(--control); border: 1px solid var(--line); border-radius: 7px; }
+  .carton[hidden] { display: none; }
+  .carton.school-size { order: -1; }
+  .carton[aria-pressed="true"] { background: var(--selection); border-color: var(--selection-border); }
+  .carton .size { font: 750 12px/1 ui-monospace, Consolas, monospace; color: var(--muted); }
+  .carton .fee { margin-left: auto; font: 700 12px/1.3 ui-monospace, Consolas, monospace; }
+  .carton-tip { color: var(--muted); font-size: 13px; margin-top: 9px; }
+  .panel-head { margin-bottom: 14px; }
+  .panel-head h2 { margin-top: 4px; }
+  .station-controls { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 6px 10px; }
+  #box-label { color: var(--muted); font: 700 12px/1.3 ui-monospace, Consolas, monospace; text-align: right; }
+  .mode-control { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+  .mode-control select { max-width: 100%; border: 1px solid var(--control-border); border-radius: 7px; background: var(--panel); color: var(--ink); padding: 4px 7px; }
+  .mode-control select:disabled { color: var(--muted); opacity: 1; }
+  .mode-control[hidden] { display: none; }
+  .custom-timer { min-inline-size: 0; margin: 0 0 12px; padding: 7px 9px 9px; border: 1px solid var(--line); border-radius: 7px; }
+  .custom-timer legend { padding: 0 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .custom-timer-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .custom-timer label { display: grid; gap: 3px; min-width: 0; font-size: 12px; font-weight: 650; }
+  .custom-timer input { width: 100%; min-width: 0; padding: 5px; font: inherit; font-size: 16px; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--control-border); border-radius: 6px; }
+  .custom-timer input[aria-invalid="true"] { border-color: var(--error); }
+  .custom-time-error { margin-top: 4px; color: var(--error); font-size: 12px; }
+  .bench {
+    display: grid; place-items: center; position: relative; isolation: isolate; min-height: 310px; overflow: hidden;
+    background-color: var(--bench); background-image: var(--bench-pattern); background-size: var(--bench-scale);
+    padding: 17px; border: 1px solid var(--line); border-radius: 9px;
+  }
+  .bench::before {
+    content: ''; position: absolute; z-index: -1; inset: -24% 5%; pointer-events: none;
+    background: var(--bench-light); animation: bench-light 19s -6s ease-in-out infinite;
+  }
+  .box {
+    --unit: min(61px, calc((100cqw - 24px) / 8));
+    display: grid; grid-template-columns: repeat(var(--cols), var(--unit)); grid-template-rows: repeat(var(--rows), var(--unit));
+    position: relative; border: 8px solid var(--carton-edge); border-top-color: var(--carton-rim); border-left-color: var(--carton-rim);
+    border-radius: 6px; background: var(--carton); box-shadow: 3px 6px 0 #17112228, inset 0 0 14px #17112224; touch-action: none;
+  }
+  .board-area { container-type: inline-size; width: 100%; display: grid; place-items: center; }
+  .board-area, .returns-inspection, .builder-workbench { position: relative; }
+  .board-area[hidden], .dispatch-card[hidden], #dispatch-board-a[hidden] { display: none; }
+  .bench.double-bench { grid-template-columns: repeat(2, minmax(0, 1fr)); place-items: stretch; gap: 10px; padding: 10px; }
+  .dispatch-card { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .dispatch-card.active { border-color: var(--selection-border); }
+  .dispatch-card .box { --unit: min(47px, calc((100cqw - 18px) / var(--cols))); border-width: 6px; }
+  .dispatch-select { text-align: left; font-size: 13px; }
+  .dispatch-select[aria-pressed="true"] { background: var(--selection); border-color: var(--selection-border); }
+  .dispatch-card .eyebrow { font-size: 10px; }
+  .dispatch-size { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+  .dispatch-card .primary { justify-self: start; font-size: 13px; }
+  .dispatch-order-items { margin: 0; padding: 0; list-style: none; min-height: 92px; font-size: 12px; }
+  .dispatch-order-items li { padding: 2px 0; border-bottom: 1px solid var(--line); }
+  .dispatch-order-items li.done { color: var(--feedback); }
+  .returns-inspection { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--control); }
+  .returns-inspection h3 { margin: 0 0 5px; }
+  .returns-inspection p { color: var(--muted); font-size: 13px; }
+  .return-fields { display: grid; gap: 6px; margin: 11px 0; }
+  .return-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(125px, auto); gap: 7px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .return-entry small { display: block; color: var(--muted); }
+  .return-entry select { min-width: 0; width: 100%; padding: 5px; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 6px; }
+  .return-entry select[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+  .returns-inspection .primary { margin-top: 12px; }
+  .builder-workbench {
+    padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--control);
+  }
+  .builder-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 14px; }
+  .builder-head h3 { margin: 0; }
+  .builder-note { color: var(--muted); font-size: 13px; }
+  .builder-note.small-fit { color: var(--error); font-weight: 700; }
+  .sheet-preview {
+    display: grid; place-items: center; min-height: 180px; margin: 10px 0; padding: 16px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background-color: var(--bench); background-image: var(--bench-pattern); background-size: var(--bench-scale);
+  }
+  .cardboard-sheet {
+    --unit: clamp(22px, 5vw, 39px); position: relative;
+    width: calc(var(--sheet-cols) * var(--unit) + 2px);
+    height: calc(var(--sheet-rows) * var(--unit) + 2px);
+    border: 1px solid var(--carton-edge); border-radius: 3px;
+    background-color: var(--carton);
+    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: var(--unit) var(--unit);
+    box-shadow: 3px 5px #17112225;
+    transition: width .2s ease-out, height .2s ease-out;
+  }
+  .cardboard-sheet::before, .cardboard-sheet::after {
+    content: ''; position: absolute; right: 0; bottom: 0; background: var(--carton-rim);
+    border-color: var(--carton-edge); border-style: dashed; border-width: 0; opacity: .75;
+  }
+  .cardboard-sheet::before { top: 0; width: 8px; border-left-width: 1px; transform-origin: right; }
+  .cardboard-sheet::after { left: 0; height: 8px; border-top-width: 1px; transform-origin: bottom; }
+  .cardboard-sheet.fold-width::before { animation: fold-width .3s ease both; }
+  .cardboard-sheet.fold-height::after { animation: fold-height .3s ease both; }
+  @keyframes fold-width { 40% { transform: perspective(70px) rotateY(-63deg) scaleX(2); opacity: 1; } }
+  @keyframes fold-height { 40% { transform: perspective(70px) rotateX(63deg) scaleY(2); opacity: 1; } }
+  .builder-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .builder-tools button { font-size: 13px; }
+  .school-lesson { margin-bottom: 11px; }
+  .school-hint { margin: 9px 0 14px; padding: 8px; color: var(--feedback); background: var(--selection); border-radius: 6px; font-size: 13px; }
+  .school-hint[hidden] { display: none; }
+  .star-album {
+    position: relative; margin: 3px 0 12px; padding: 10px 12px 9px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: linear-gradient(105deg, var(--selection), var(--control) 56%);
+  }
+  .star-album header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 3px 8px; }
+  .star-album h3 { margin: 0; font-size: 14px; }
+  .album-count { color: var(--muted); font-size: 12px; font-weight: 650; }
+  .album-slots {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    padding: 0; margin: 7px 0 0; list-style: none;
+  }
+  .album-slots li { display: grid; justify-items: center; gap: 3px; color: var(--muted); font-size: 12px; text-align: center; }
+  .album-sticker {
+    display: grid; place-items: center; width: 42px; height: 42px;
+    border: 1px dashed var(--selection-border); border-radius: 50%; background: var(--panel);
+    color: var(--muted); font: 800 26px/1 system-ui, sans-serif;
+  }
+  .album-sticker.earned, .album-sticker.flying {
+    border-color: #875b31; border-style: solid;
+    background: radial-gradient(circle at 29% 24%, #fff5ce, #f5ce73 68%, #edb961);
+    box-shadow: inset 0 0 0 3px #fff4bf80, 0 2px 3px #19241c33;
+    color: #553216;
+  }
+  .album-sticker.flying { position: absolute; z-index: 2; pointer-events: none; }
+  .album-sticker.landed { animation: album-land .22s ease-out; }
+  @keyframes album-land { 45% { transform: scale(1.11) rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .album-sticker.landed { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cardboard-sheet { transition: none; }
+    .cardboard-sheet.fold-width::before, .cardboard-sheet.fold-height::after { animation: none; }
+  }
+  .bench[hidden], .rack-head[hidden], .tray[hidden], .cartons[hidden] { display: none; }
+  .piece.reclaimed-pad { --piece: #e8ede0; }
+  .piece.reclaimed-divider { --piece: #b6ddd3; }
+  .placed.reclaimed-pad, .item.reclaimed-pad .swatch {
+    background: var(--piece) radial-gradient(#909c8390 1px, transparent 1.5px) 1px 1px / 6px 6px;
+  }
+  .placed.reclaimed-divider, .item.reclaimed-divider .swatch {
+    background: var(--piece) repeating-linear-gradient(135deg, transparent 0 6px, #517d7529 6px 9px);
+  }
+  @media (max-width: 420px) {
+    .return-entry { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .bench.double-bench { grid-template-columns: minmax(0, 1fr); }
+    .station:has(.double-bench) { display: flex; flex-direction: column; }
+    .station:has(.double-bench) .panel-head { order: -2; }
+    .station:has(.double-bench) .supplies {
+      position: sticky; top: 0; z-index: 6; order: -1; padding: 8px 0 0; margin-bottom: 8px;
+      background: var(--panel); border-bottom: 1px solid var(--line);
+    }
+    .station:has(.double-bench) .rack-head { margin-top: 0; }
+  }
+  .cell { padding: 0; border: 0; border-right: 1px dashed var(--grid); border-bottom: 1px dashed var(--grid); border-radius: 0; background: transparent; opacity: 1 !important; touch-action: none; }
+  .cell:focus-visible { position: relative; z-index: 3; outline-offset: -3px; }
+  .cell.valid { background: var(--fit); }
+  .cell.invalid { background: var(--blocked); }
+  .cell.selectable { background: var(--grab); }
+  .placed-layer { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); pointer-events: none; }
+  .placement-guide {
+    position: absolute; z-index: 2; pointer-events: none; border: 2px dashed var(--focus);
+    border-radius: 5px; background: color-mix(in srgb, var(--fit), transparent 50%); color: var(--feedback);
+  }
+  .placement-guide[data-valid="false"] { border-color: var(--error); background: color-mix(in srgb, var(--blocked), transparent 54%); color: var(--error); }
+  .placement-guide::after {
+    content: '✓'; display: grid; place-items: center; position: absolute; right: -4px; top: -4px;
+    width: 16px; height: 16px; border-radius: 50%; background: var(--panel); border: 1px solid currentColor;
+    font: 800 11px/1 system-ui, sans-serif;
+  }
+  .placement-guide[data-valid="false"]::after { content: '×'; }
+  .placement-guide.rejected { animation: guide-recoil .28s ease-out; }
+  .rotation-cue {
+    display: flex; align-items: center; gap: 5px; position: absolute; right: 5px; top: 5px; z-index: 4;
+    pointer-events: none; padding: 3px 7px; border-radius: 5px; background: var(--highlight); color: var(--accent-ink);
+    font: 750 12px/1.35 ui-monospace, Consolas, monospace; opacity: 0;
+  }
+  .rotation-cue.active { animation: rotation-cue .82s ease-out both; }
+  .rotation-cue.active b { animation: rotation-arc .38s ease-out both; }
+  @keyframes guide-recoil { 25% { transform: translateX(-4px); } 55% { transform: translateX(3px); } }
+  @keyframes rotation-cue { 0%, 100% { opacity: 0; } 15%, 76% { opacity: 1; } }
+  @keyframes rotation-arc { from { transform: rotate(-90deg); } to { transform: rotate(0); } }
+  .piece { --piece: #cde5ac; display: grid; place-items: center; min-width: 0; }
+  .piece.case { --piece: #b5d2c2; }
+  .piece.chalk { --piece: #f5bc78; }
+  .piece.glove { --piece: #cbd6f1; }
+  .piece.set { --piece: #f0c3cd; }
+  .piece.care { --piece: #f4df88; }
+  .piece.pad { --piece: #e8ede0; }
+  .piece.divider { --piece: #b6ddd3; }
+  .piece.tissue { --piece: #edc0db; }
+  .piece.note { --piece: #fff2d4; }
+  .placed {
+    margin: 3px; background: var(--piece); border: 1px solid #263b356d; border-radius: 5px; color: #142a25;
+    box-shadow: inset 0 -3px 0 #142a251a; font: 750 clamp(8px, 1.2vw, 12px)/1 ui-monospace, Consolas, monospace; text-align: center;
+    overflow: hidden;
+  }
+  .placed.vertical span { writing-mode: vertical-rl; }
+  .placed.moving { opacity: .48; }
+  .placed.dropped { animation: settle .26s ease-out both; }
+  .box.knock { animation: knock .28s ease-in-out; }
+  .box.unpack { animation: unpack .29s ease-out both; }
+  .seal-motion {
+    position: relative; container-type: inline-size; width: min(100%, 248px); height: 133px; margin: 9px auto 0; overflow: hidden;
+    pointer-events: none; isolation: isolate; border: 1px solid var(--selection-border); border-radius: 9px;
+    background: var(--panel); color: var(--ink);
+  }
+  .seal-motion.overlay {
+    position: absolute; z-index: 5; right: 8px; top: 8px; width: min(83%, 222px); margin: 0;
+    animation: seal-exit .18s 2.06s ease-in both;
+  }
+  .seal-belt {
+    position: absolute; left: 0; right: 0; bottom: 16px; height: 13px; border-block: 1px solid var(--selection-border);
+    background: repeating-linear-gradient(90deg, var(--selection) 0 12px, var(--line) 12px 14px);
+  }
+  .seal-box {
+    position: absolute; left: 50%; bottom: 29px; width: 78px; height: 40px; margin-left: -39px;
+    background: var(--carton); border: 2px solid var(--carton-edge); border-radius: 4px; box-shadow: inset 0 -5px #141b2530;
+    animation: seal-roll .69s 1.28s ease-in both;
+  }
+  .seal-flap {
+    position: absolute; top: 0; left: -2px; right: -2px; height: 16px; border: 2px solid var(--carton-edge);
+    background: var(--carton-rim); transform-origin: bottom; animation: seal-fold .32s .79s ease-out both;
+  }
+  .seal-tape {
+    position: absolute; inset: 0 46% 0 40%; background: var(--accent); transform-origin: top;
+    animation: seal-tape .27s .94s ease both;
+  }
+  .seal-label {
+    position: absolute; right: 3px; bottom: 5px; padding: 2px 3px;
+    color: #263529; background: #fff5d7; border-radius: 2px; font: 750 8px/1.2 ui-monospace, monospace;
+    animation: seal-label .24s 1.09s ease both;
+  }
+  .seal-label::after {
+    content: ''; display: block; height: 5px; margin-top: 2px;
+    background: repeating-linear-gradient(90deg, #263529 0 1px, transparent 1px 2px, #263529 2px 4px, transparent 4px 6px);
+  }
+  .seal-receipt {
+    position: absolute; inset: 33px 0 auto; text-align: center; color: var(--feedback); opacity: 0;
+    font: 850 15px/1.1 ui-monospace, monospace; animation: seal-receipt .25s 1.58s ease-out both;
+  }
+  .seal-receipt span { display: block; margin-top: 4px; font-size: 11px; }
+  .seal-motion.perfect-fit .seal-receipt strong {
+    padding: 3px 7px; border-radius: 4px; color: var(--accent-ink); background: var(--highlight);
+  }
+  .seal-flight { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .fit-gear { position: absolute; width: 42px; height: 40px; }
+  .seal-flight .fit-gear {
+    left: calc(50% - 21px); top: 13px; opacity: 0;
+    animation: gear-pack-in .66s var(--gear-delay) cubic-bezier(.24,.59,.38,1) both;
+  }
+  .seal-flight .case { --gear-start: -31cqw; --gear-end: -17px; --gear-turn: 27deg; --gear-delay: 0s; }
+  .seal-flight .chalk { --gear-start: -11cqw; --gear-end: -6px; --gear-turn: -25deg; --gear-delay: .08s; }
+  .seal-flight .glove { --gear-start: 11cqw; --gear-end: 6px; --gear-turn: 25deg; --gear-delay: .16s; }
+  .seal-flight .balls { --gear-start: 31cqw; --gear-end: 17px; --gear-turn: -27deg; --gear-delay: .24s; }
+  .fit-gear > * { display: block; position: absolute; }
+  .fit-gear.case i {
+    width: 15px; height: 34px; left: 14px; top: 3px; transform: rotate(-22deg);
+    border: 2px solid #1f503c; border-radius: 9px 5px 6px 7px;
+    background: linear-gradient(90deg,#65917b,#345f4b); box-shadow: inset -3px 0 #092e2357, 2px 2px #12272032;
+  }
+  .fit-gear.case b { width: 7px; height: 10px; border: 2px solid #86663c; border-radius: 4px; top: 13px; left: 25px; transform: rotate(-22deg); }
+  .fit-gear.chalk i {
+    width: 28px; height: 22px; left: 7px; top: 14px; border-radius: 2px 2px 5px 5px;
+    background: linear-gradient(90deg,#5a78bc 61%,#384e8a 62%); transform: skewY(8deg); box-shadow: 1px 2px #13264145;
+  }
+  .fit-gear.chalk b {
+    width: 28px; height: 13px; left: 7px; top: 6px; border-radius: 4px;
+    background: #9cb7f7; transform: skewY(8deg) skewX(-17deg); box-shadow: inset 0 2px #d9e7ff9e;
+  }
+  .fit-gear.glove i {
+    inset: 2px 3px 2px 5px; transform: rotate(-18deg);
+    background: linear-gradient(110deg,#b193d4 18%,#8560ab 55%,#624887);
+    clip-path: polygon(26% 98%,24% 74%,7% 59%,0 43%,12% 36%,28% 48%,26% 10%,38% 4%,45% 40%,49% 2%,63% 2%,64% 40%,74% 10%,87% 17%,82% 53%,92% 42%,100% 51%,86% 79%,77% 97%);
+  }
+  .fit-gear.glove b { width: 19px; height: 6px; border-radius: 2px; background: #51386e; left: 16px; bottom: 4px; transform: rotate(-18deg); }
+  .fit-balls {
+    inset: 3px 4px; background: #b7804d; border: 2px solid #855639; border-radius: 5px; transform: rotate(12deg);
+  }
+  .fit-balls > * {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 -2px #1b1e233b, 1px 2px #1b1e233b;
+    background: radial-gradient(circle at 42% 35%,#fff8de 0 22%,var(--ball) 28%);
+  }
+  .fit-balls i { --ball: #355458; top: 3px; left: 9px; }
+  .fit-balls b { --ball: #e7a330; top: 15px; left: 3px; }
+  .fit-balls em { --ball: #ae534c; top: 15px; left: 16px; }
+  @keyframes gear-pack-in {
+    0% { transform: translateX(var(--gear-start)) scale(.73); opacity: 0; }
+    24% { opacity: 1; }
+    49% { transform: translate(calc(var(--gear-start) * .58), -7px) rotate(var(--gear-turn)) scale(1); }
+    79% { opacity: .95; }
+    100% { transform: translate(var(--gear-end), 47px) rotate(0) scale(.34); opacity: 0; }
+  }
+  @keyframes seal-fold { from { transform: perspective(60px) rotateX(-60deg) translateY(-15px); } to { transform: none; } }
+  @keyframes seal-tape { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes seal-label { from { opacity: 0; transform: translate(5px,-6px) rotate(12deg); } to { opacity: 1; transform: rotate(-5deg); } }
+  @keyframes seal-roll { 0%, 20% { transform: none; } 68% { opacity: 1; } 100% { transform: translateX(125px); opacity: 0; } }
+  @keyframes seal-receipt { to { opacity: 1; } }
+  @keyframes seal-exit { from { opacity: 1; } to { opacity: 0; } }
+  .placed.pad, .item.pad .swatch { background: var(--piece) radial-gradient(#909c8390 1px, transparent 1.5px) 1px 1px / 6px 6px; }
+  .placed.divider, .item.divider .swatch { background: var(--piece) repeating-linear-gradient(135deg, transparent 0 6px, #517d7529 6px 9px); }
+  .placed.tissue, .item.tissue .swatch { background: repeating-linear-gradient(135deg, var(--piece) 0 7px, #f5d5e7 7px 14px); }
+  .placed.note { border-style: dashed; }
+  .fragile-mark { color: #75283a; margin-left: 2px; }
+  .rack-head { margin: 14px 0 6px; flex-wrap: wrap; gap: 5px 12px; }
+  .rack-head span:last-child { color: var(--muted); font-size: 12px; }
+  .tray { display: flex; gap: 6px; flex-wrap: wrap; min-height: 42px; }
+  .item { display: flex; align-items: center; justify-content: start; gap: 7px; padding: 5px 8px; background: var(--control); border: 1px solid var(--line); border-radius: 7px; min-height: 37px; touch-action: none; user-select: none; text-align: left; }
+  .item[aria-pressed="true"] { background: var(--selection); border-color: var(--selection-border); }
+  .item .swatch { width: 12px; height: 12px; background: var(--piece); border: 1px solid #43564970; border-radius: 3px; flex: none; }
+  .item b { font-size: 12px; white-space: nowrap; }
+  .item small { display: block; color: var(--muted); font: 11px/1.25 ui-monospace, Consolas, monospace; }
+  .feedback { min-height: 36px; margin: 10px 0 5px; color: var(--feedback); font-size: 13px; font-weight: 650; }
+  .feedback.error { color: var(--error); }
+  .actions { border-top: 1px solid var(--line); padding-top: 11px; flex-wrap: wrap; }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .button, .primary { border: 1px solid var(--control-border); border-radius: 7px; padding: 7px 11px; background: var(--control); font-weight: 700; transition: transform .14s; }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-border); padding-inline: 18px; }
+  .primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .primary:active:not(:disabled), .button:active:not(:disabled) { transform: translateY(2px); }
+  footer { margin: 16px 0 24px; color: var(--muted); font-size: 12px; }
+  dialog { width: min(450px, calc(100% - 28px)); max-height: calc(100% - 24px); overflow: auto; color: var(--ink); background: var(--panel); border: 1px solid var(--control-border); border-radius: 12px; padding: 24px; box-shadow: 0 10px 60px #100e2450; }
+  dialog::backdrop { background: #16132aa8; }
+  #pause-dialog::backdrop { background: var(--paper); }
+  .pause-time { margin: 12px 0 4px; font: 800 clamp(30px, 7vw, 44px)/1.1 ui-monospace, Consolas, monospace; }
+  .pause-context { color: var(--muted); font-size: 13px; }
+  dialog h2 { margin-bottom: 10px; }
+  dialog ol { padding-left: 20px; }
+  dialog li { margin-bottom: 8px; }
+  dialog form { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .theme-options { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; }
+  .theme-choice {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 11px;
+    padding: 9px; background: var(--control); border: 1px solid var(--control-border); border-radius: 8px; cursor: pointer;
+  }
+  .theme-choice:has(input:checked) { background: var(--selection); border-color: var(--selection-border); }
+  .theme-choice input { margin: 0; accent-color: var(--focus); }
+  .theme-choice small { display: block; color: var(--muted); }
+  .theme-sample {
+    width: 44px; height: 39px; display: grid; place-items: center; border: 1px solid #44304e73;
+    background: var(--sample-shell); border-radius: 5px;
+  }
+  .theme-sample::before { content: ''; width: 23px; height: 15px; border-radius: 2px; background: var(--sample-carton); box-shadow: inset 6px 0 var(--sample-tile); }
+  .theme-sample.warehouse { --sample-shell: #122d26; --sample-carton: #edcea3; --sample-tile: #f9a158; }
+  .theme-sample.night { --sample-shell: #293461; --sample-carton: #748abb; --sample-tile: #8af0e0; }
+  .theme-sample.studio { --sample-shell: #763953; --sample-carton: #efc5bc; --sample-tile: #f8b8cf; }
+  .motion-setting { display: flex; gap: 8px; align-items: center; margin-top: 15px; font-weight: 650; }
+  .motion-setting input { margin: 0; accent-color: var(--focus); }
+  .upgrade-progress { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+  .upgrade-meter { display: block; width: 100%; height: 10px; margin: 6px 0 14px; accent-color: var(--focus); }
+  .upgrade-list { padding: 0; margin: 0; list-style: none; display: grid; gap: 8px; }
+  .upgrade-list li { margin: 0; padding: 9px 11px; background: var(--control); border: 1px solid var(--line); border-radius: 8px; }
+  .upgrade-list li.unlocked { background: var(--selection); border-color: var(--selection-border); }
+  .upgrade-list li p, .upgrade-list li small, .upgrade-note { color: var(--muted); font-size: 13px; }
+  .upgrade-list small { display: block; margin-top: 3px; font-weight: 700; }
+  .upgrade-note { margin-top: 13px; }
+  #summary-upgrades, #summary-badges { margin-top: 8px; color: var(--feedback); font-weight: 700; }
+  .badge-progress { margin-bottom: 12px; color: var(--muted); font-size: 13px; }
+  .badge-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .badge-list li {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center;
+    margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--control);
+  }
+  .badge-list li.earned { border-color: var(--selection-border); background: var(--selection); }
+  .badge-emblem {
+    display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--control-border);
+    border-radius: 50%; background: var(--panel); color: var(--muted); font: 800 22px/1 system-ui, sans-serif;
+  }
+  .earned .badge-emblem { border-color: #605247; background: #f6d68f; color: #482d18; box-shadow: inset 0 0 0 3px #00000016; }
+  .earned .badge-emblem.fit { background: #a8e3ca; color: #203e37; }
+  .earned .badge-emblem.speed { background: #c9bdff; color: #362b59; }
+  .badge-rule { color: var(--muted); font-size: 13px; }
+  .badge-status { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .earned .badge-status { color: var(--ink); }
+  #summary-detail { margin-top: 8px; }
+  .score-breakdown { margin: 13px 0; padding: 0; }
+  .score-breakdown div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .score-breakdown dt small { display: block; color: var(--muted); }
+  .score-breakdown dd { margin: 0; font-weight: 750; white-space: nowrap; }
+  .ghost { position: fixed; z-index: 9; pointer-events: none; max-width: 65vw; opacity: .92; outline: 2px solid #142a2540; margin: 0; padding: 3px; }
+  @keyframes settle {
+    from { transform: translate(var(--snap-x, 0), var(--snap-y, 0)) scale(.91); filter: brightness(1.18); }
+    73% { transform: scale(1.045); } to { transform: none; }
+  }
+  @keyframes knock { 25%, 75% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+  @keyframes unpack { from { transform: translateY(6px) scale(.975); opacity: .55; } to { transform: none; opacity: 1; } }
+  @keyframes timer-pulse { 50% { transform: scale(1.08); } }
+  @keyframes stamp-quiet { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes scenery-belt { to { background-position: 16px 0; } }
+  @keyframes scenery-conveyor {
+    from { transform: translateX(-85px) scale(var(--size)); }
+    to { transform: translateX(calc(100cqw + 85px)) scale(var(--size)); }
+  }
+  @keyframes scenery-scan { from { transform: translateX(-86px); } to { transform: translateX(100cqw); } }
+  @keyframes scenery-beacon { 0%, 100% { opacity: .22; transform: scale(.72); } 50% { opacity: .75; transform: scale(1.1); } }
+  @keyframes scenery-ribbon {
+    0% { transform: translate(-90px, 14px) rotate(-18deg) scale(var(--size)); }
+    50% { transform: translate(50cqw, -12px) rotate(15deg) scale(var(--size)); }
+    100% { transform: translate(calc(100cqw + 95px), 10px) rotate(-8deg) scale(var(--size)); }
+  }
+  @keyframes equipment-drift {
+    0% { transform: translate(-48px, 12px) rotate(-18deg) scale(.82); opacity: 0; }
+    14%, 84% { opacity: .64; }
+    50% { transform: translate(calc(50cqw - 21px), -12px) rotate(12deg); }
+    100% { transform: translate(calc(100cqw + 44px), 10px) rotate(-8deg) scale(.82); opacity: 0; }
+  }
+  @keyframes bench-light { 0%, 100% { opacity: .12; transform: translateX(-46%); } 50% { opacity: .72; transform: translateX(46%); } }
+  :root[data-background-motion="off"] .scenery span,
+  :root[data-background-motion="off"] .scenery::before,
+  :root[data-background-motion="off"] .scenery::after,
+  :root[data-background-motion="off"] .bench::before { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-background-motion="on"]) .scenery span,
+    :root:not([data-background-motion="on"]) .scenery::before,
+    :root:not([data-background-motion="on"]) .scenery::after,
+    :root:not([data-background-motion="on"]) .bench::before { animation-play-state: paused; }
+    .placed.dropped, .box.knock, .box.unpack, #time.critical { animation: none; }
+    .placement-guide.rejected, .rotation-cue.active b { animation: none; }
+    .rotation-cue.active { animation: stamp-quiet .65s linear both; }
+    .seal-motion.overlay, .seal-box, .seal-flap, .seal-tape, .seal-label, .seal-receipt { animation: none; }
+    .seal-box { opacity: 0; }
+    .seal-flight { display: none; }
+    .seal-receipt { opacity: 1; }
+    .button, .primary { transition: none; }
+    .primary:active:not(:disabled), .button:active:not(:disabled) { transform: none; }
+  }
+  @media (max-width: 700px) {
+    .wrap { width: calc(100% - 24px); }
+    .masthead { padding-bottom: 53px; }
+    .scenery { left: 21%; opacity: .72; }
+    .equipment-backdrop { left: 24%; opacity: .8; }
+    .hero { flex-wrap: wrap; gap: 13px; }
+    .layout { margin-top: -32px; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+    .manifest ul { margin: 9px 0; }
+    .manifest li { min-height: 34px; }
+    .cartons { grid-template-columns: repeat(3, 1fr); }
+    .carton { flex-wrap: wrap; gap: 4px 7px; font-size: 12px; }
+    .carton .fee { margin-left: 0; }
+    .bench { min-height: 205px; }
+  }
+  @media (max-width: 460px) {
+    .top { flex-wrap: wrap; gap: 9px; }
+    .scenery { top: 97px; }
+    .equipment-backdrop { top: 104px; }
+    .header-tools { justify-content: start; }
+    .help { padding: 4px 8px; font-size: 12px; }
+  }
+  @media (max-width: 360px) {
+    .stat { min-width: 70px; }
+    .bench { padding: 9px; }
+    .button, .primary { padding-inline: 7px; }
+  }
+  .save-data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .save-data-preview { margin: 14px 0; padding: 12px; border: 1px solid var(--control-border); border-radius: 8px; }
+  .save-data-preview p { margin: 6px 0 10px; }
+  #save-data-dialog [data-message]:not(:empty) { margin-top: 12px; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="scenery" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="equipment-backdrop" id="equipment-backdrop" aria-hidden="true" hidden></div>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10 M7.5 5l9 4v4"/></svg></span>
+          <span>BILMAGIC <span>× Zhiyuan</span></span>
+        </div>
+        <div class="header-tools" role="group" aria-label="Game navigation and settings">
+          <a class="help" id="exit-game" href="./">Exit</a>
+          <button class="help audio-toggle" id="music-toggle" type="button" aria-label="Music" aria-pressed="true">Music <span class="audio-state" aria-hidden="true">on</span></button>
+          <button class="help audio-toggle" id="effects-toggle" type="button" aria-label="Sound effects" aria-pressed="true">SFX <span class="audio-state" aria-hidden="true">on</span></button>
+          <button class="help theme-trigger" id="theme-button" type="button" aria-haspopup="dialog">Theme</button>
+          <button class="help" id="upgrades-button" type="button" aria-haspopup="dialog">Upgrades</button>
+          <button class="help" id="badges-button" type="button" aria-haspopup="dialog">Achievements</button>
+          <button class="help" type="button" data-bilmagic-save-menu aria-haspopup="dialog">Save data</button>
+          <button class="help" id="help-button" type="button">How to play</button>
+        </div>
+      </div>
+      <div class="hero">
+        <div><h1>Pack <span>&amp;</span> Ship</h1><p>Fit the order, protect fragile items, and get it out the door.</p></div>
+        <div class="stats" aria-label="Shift progress">
+          <div class="stat"><span id="time-label">Time left</span><strong id="time" role="timer">1:30</strong></div>
+          <div class="stat"><span id="orders-label">Shipped</span><strong id="shipped">0/3</strong></div>
+          <div class="stat"><span id="score-label">Score</span><strong id="score">0</strong></div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="layout">
+      <aside class="manifest panel" aria-labelledby="order-title">
+        <label class="mode-control" id="mode-control">Mode
+          <select id="mode">
+            <option value="classic">Classic shift</option>
+            <option value="rush">Endless Rush</option>
+            <option value="daily">Daily Packing Challenge</option>
+            <option value="gift">Gift Orders</option>
+            <option value="double">Double Order Dispatch</option>
+            <option value="returns">Returns Desk</option>
+            <option value="builder">Carton Builder</option>
+            <option value="school">Packing School</option>
+          </select>
+        </label>
+        <label class="mode-control" id="time-control" hidden>Timer
+          <select id="time-preset"></select>
+        </label>
+        <fieldset class="custom-timer" id="custom-timer" hidden>
+          <legend>Custom time</legend>
+          <div class="custom-timer-fields">
+            <label>Minutes <input id="custom-minutes" type="number" inputmode="numeric" min="0" max="99" step="1" required aria-describedby="custom-time-error"></label>
+            <label>Seconds <input id="custom-seconds" type="number" inputmode="numeric" min="0" max="59" step="1" required aria-describedby="custom-time-error"></label>
+          </div>
+          <p class="custom-time-error" id="custom-time-error" role="status" hidden></p>
+        </fieldset>
+        <label class="mode-control school-lesson" id="school-lesson-control" hidden>Lesson
+          <select id="school-lesson"></select>
+        </label>
+        <p class="eyebrow" id="order-number"></p>
+        <h2 id="order-title"></h2>
+        <p class="school-hint" id="school-hint" hidden></p>
+        <p class="eyebrow" id="original-order-label" hidden>Original order</p>
+        <ul id="order-items"></ul>
+        <section class="gift-requests" id="gift-requests" aria-labelledby="gift-requests-heading" hidden>
+          <h3 class="eyebrow" id="gift-requests-heading">Customer requests</h3>
+          <ul id="gift-request-list"></ul>
+        </section>
+        <div class="eyebrow" id="carton-heading">Choose a carton</div>
+        <div class="cartons" id="cartons" role="group" aria-labelledby="carton-heading"></div>
+        <p class="carton-tip" id="carton-note">Lower carton costs leave more points for your shift.</p>
+      </aside>
+      <section class="station panel" aria-labelledby="station-title">
+        <div class="panel-head">
+          <div><p class="eyebrow">Zhiyuan fulfillment</p><h2 id="station-title">Packing bench</h2></div>
+          <div class="station-controls">
+            <span id="box-label"></span>
+            <button class="button" id="pause-shift" type="button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden>Pause</button>
+          </div>
+        </div>
+        <section class="returns-inspection" id="returns-inspection" aria-labelledby="returns-inspection-title" hidden>
+          <h3 id="returns-inspection-title">Inspect the returned parcel</h3>
+          <p>Compare the contents and their condition with the original order. Choose what to reuse, replace, or set aside.</p>
+          <div class="return-fields" id="return-fields"></div>
+          <p id="recovered-materials"></p>
+          <button class="primary" id="confirm-inspection" type="button">Check inspection</button>
+        </section>
+        <section class="builder-workbench" id="builder-workbench" aria-labelledby="builder-title" hidden>
+          <div class="builder-head"><h3 id="builder-title">Fold the cardboard sheet</h3><strong id="sheet-size"></strong></div>
+          <p class="builder-note">Each fold, including raising the walls, costs 3 seconds.</p>
+          <div class="sheet-preview" aria-hidden="true"><div class="cardboard-sheet" id="cardboard-sheet"></div></div>
+          <p class="builder-note" id="sheet-fit"></p>
+          <div class="builder-tools">
+            <button class="button" id="fold-width" type="button">Fold right edge</button>
+            <button class="button" id="fold-height" type="button">Fold bottom edge</button>
+            <button class="button" id="undo-fold" type="button">Undo edge fold</button>
+            <button class="primary" id="seal-folds" type="button">Fold up walls</button>
+          </div>
+        </section>
+        <div class="bench" id="bench">
+          <div class="board-area" id="standard-board">
+            <div class="box" id="box" role="group" aria-label="Packing grid"></div>
+          </div>
+          <section class="dispatch-card" id="dispatch-board-a" aria-label="Carton A" hidden>
+            <p class="eyebrow">Shipping label · ZY-101 <span class="dispatch-size"></span></p>
+            <button class="button dispatch-select" type="button">Select carton A</button>
+            <ul class="dispatch-order-items" aria-label="Packing list for ZY-101"></ul>
+            <div class="board-area"></div>
+            <button class="primary dispatch-ship" type="button">Ship carton A</button>
+          </section>
+          <section class="dispatch-card" id="dispatch-board-b" aria-label="Carton B" hidden>
+            <p class="eyebrow">Shipping label · ZY-102 <span class="dispatch-size"></span></p>
+            <button class="button dispatch-select" type="button">Select carton B</button>
+            <ul class="dispatch-order-items" aria-label="Packing list for ZY-102"></ul>
+            <div class="board-area"><div class="box" id="box-b" role="group" aria-label="Packing grid for carton B"></div></div>
+            <button class="primary dispatch-ship" type="button">Ship carton B</button>
+          </section>
+        </div>
+        <div class="supplies">
+          <div class="rack-head" id="rack-head"><span class="eyebrow">Packing supplies</span><span>Drag a piece or select it, then choose a space.</span></div>
+          <div class="tray" id="tray" role="group" aria-label="Products and padding"></div>
+          <p class="feedback" id="feedback" role="status"></p>
+        </div>
+        <section class="star-album" id="star-album" aria-labelledby="star-album-title" hidden>
+          <header><h3 id="star-album-title">Star Album</h3><span class="album-count" id="album-count"></span></header>
+          <ul class="album-slots" id="album-slots" aria-label="Packing School stickers"></ul>
+        </section>
+        <div class="actions">
+          <div class="tools">
+            <button class="button" id="rotate" type="button" aria-keyshortcuts="R">Rotate <span aria-hidden="true">↻</span></button>
+            <button class="button" id="return-piece" type="button">Return item</button>
+            <button class="button" id="clear" type="button">Clear carton</button>
+            <button class="button" id="refold-carton" type="button" hidden>Refold carton</button>
+            <button class="button" id="retry-lesson" type="button" hidden>Retry lesson</button>
+            <button class="button" id="restart-button" type="button" hidden>Restart</button>
+          </div>
+          <button class="primary" id="ship" type="button">Start shift</button>
+        </div>
+      </section>
+    </div>
+    <footer>BILMAGIC Pack &amp; Ship <span id="best-info"><span aria-hidden="true">·</span> <span id="personal-best">Best shift score: 0</span></span> <span data-bilmagic-transfer-status role="status" hidden></span> <a data-bilmagic-import hidden>Import old saves</a></footer>
+  </main>
+  <dialog id="themes" aria-labelledby="theme-title">
+    <h2 id="theme-title">Choose a theme</h2>
+    <div class="theme-options" role="radiogroup" aria-labelledby="theme-title">
+      <label class="theme-choice">
+        <input type="radio" name="theme" value="warehouse" checked aria-labelledby="theme-warehouse-name" aria-describedby="theme-warehouse-detail">
+        <span class="theme-sample warehouse" aria-hidden="true"></span>
+        <span><strong id="theme-warehouse-name">Warehouse</strong><small id="theme-warehouse-detail">Forest green and kraft cardboard</small></span>
+      </label>
+      <label class="theme-choice">
+        <input type="radio" name="theme" value="night" aria-labelledby="theme-night-name" aria-describedby="theme-night-detail">
+        <span class="theme-sample night" aria-hidden="true"></span>
+        <span><strong id="theme-night-name">Night Dispatch</strong><small id="theme-night-detail">Dark blue with a mint accent</small></span>
+      </label>
+      <label class="theme-choice">
+        <input type="radio" name="theme" value="studio" aria-labelledby="theme-studio-name" aria-describedby="theme-studio-detail">
+        <span class="theme-sample studio" aria-hidden="true"></span>
+        <span><strong id="theme-studio-name">Gift Studio</strong><small id="theme-studio-detail">Rose and plum with a striped bench</small></span>
+      </label>
+    </div>
+    <label class="motion-setting"><input id="background-motion" type="checkbox" checked> Background motion</label>
+    <form method="dialog"><button class="primary">Done</button></form>
+  </dialog>
+  <dialog id="upgrades" aria-labelledby="upgrades-title">
+    <h2 id="upgrades-title">Warehouse Upgrades</h2>
+    <div class="upgrade-progress">
+      <strong id="upgrades-total"></strong>
+      <span id="upgrades-next"></span>
+    </div>
+    <progress class="upgrade-meter" id="upgrades-meter" aria-label="Orders toward the next warehouse upgrade"></progress>
+    <ul class="upgrade-list" id="upgrades-list"></ul>
+    <p class="upgrade-note">Timed shipments count toward upgrades. Carton upgrades also work at the Returns Desk, where protection comes from the returned parcel. Daily Challenge uses the same equipment for everyone.</p>
+    <form method="dialog"><button class="primary">Done</button></form>
+  </dialog>
+  <dialog id="badges" aria-labelledby="badges-title">
+    <h2 id="badges-title">Achievements</h2>
+    <p class="badge-progress" id="badges-progress"></p>
+    <ul class="badge-list" id="badges-list"></ul>
+    <form method="dialog"><button class="primary">Done</button></form>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">How to play</h2>
+    <p>Classic shift gives you three orders. Endless Rush sends another order after each shipment and adds up to 12 seconds to the clock.</p>
+    <ol>
+      <li>Pick a carton. Smaller cartons cost fewer points.</li>
+      <li>Drag products into the carton, or select a product and choose its top-left cell. Use <strong>Rotate</strong> or <strong>R</strong> to turn it.</li>
+      <li>Place a padding tile against an edge of every fragile product. A corner touch won’t count.</li>
+      <li>Ship the order once it’s complete. Earn 100 points per order minus the carton cost. In Classic shift, finishing all three adds one point per second left.</li>
+    </ol>
+    <p><strong>Daily Packing Challenge.</strong> Everyone gets the same order for the UTC day and 90 seconds to ship it. Carton points start at 100, minus twice the carton cost. Space points start at 100, minus 3 per empty or padding cell and 4 extra per isolated gap. Each second left adds one point.</p>
+    <p><strong>Gift Orders.</strong> Ship three gift orders. Put the gift note in the top row, lay tissue beside the requested product, and keep paired items touching along an edge. Check each order’s customer requests before shipping.</p>
+    <p><strong>Double Order Dispatch.</strong> Pick items from the shared tray, match each carton’s packing list, and ship the cartons in either order. Select a carton to change its size or clear it.</p>
+    <p><strong>Returns Desk.</strong> Inspect three returns. Reuse intact items from the original order, replace damaged or missing items, and set aside items that belong to another order. Repack the complete order with the recovered padding or divider.</p>
+    <p><strong>Carton Builder.</strong> Fold the right or bottom edge to shrink the sheet by one cell. Every fold costs three seconds. Fold up the walls to start packing. Each shipment earns up to 100 fit points. Every cell without a product, including space used for padding, costs four fit points.</p>
+    <p><strong>Packing School.</strong> Practice rotation, dividers, and tight layouts at your own pace. Check your packing to finish each lesson. Use the smallest carton by cell count to earn a star, or retry in a smaller carton.</p>
+    <p><strong>Timer.</strong> Choose Short, Standard, Extended, or Custom before starting a timed shift. Custom lets you enter your own minutes and seconds. Each time setting saves its own best score. Daily Packing Challenge uses the same 90 seconds for everyone, and Packing School is untimed.</p>
+    <p>Select <strong>Pause</strong> or press <strong>P</strong> during a timed shift. Select <strong>Resume</strong> to continue with the same time and packing progress.</p>
+    <p><strong>Warehouse Upgrades.</strong> Ship orders to earn two new carton shapes and a reusable divider. Place the divider against a fragile product for protection and earn 5 bonus points on that order.</p>
+    <p>Keyboard controls: Tab to the products, Enter to select, and arrow keys to move around the grid. Press Enter to place or pick up a piece, and Esc to deselect.</p>
+    <form method="dialog"><button class="primary" value="close">Got it</button></form>
+  </dialog>
+  <dialog id="summary" aria-labelledby="summary-title">
+    <h2 id="summary-title"></h2>
+    <p id="summary-score"></p><p id="summary-detail"></p>
+    <p id="summary-upgrades" hidden></p>
+    <p id="summary-badges" hidden></p>
+    <dl class="score-breakdown" id="daily-breakdown" hidden></dl>
+    <div id="summary-motion" aria-hidden="true"></div>
+    <form method="dialog">
+      <button class="primary" id="replay" value="replay">Play again</button>
+      <button class="button" value="close">Close</button>
+    </form>
+  </dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title">
+    <h2 id="restart-title">Restart this game?</h2>
+    <p id="restart-description">Your current order, timer, and run score will reset.</p>
+    <form method="dialog">
+      <button class="button" value="cancel" autofocus>Keep packing</button>
+      <button class="primary" value="restart">Restart game</button>
+    </form>
+  </dialog>
+  <dialog id="pause-dialog" aria-labelledby="pause-title" aria-describedby="pause-context paused-clock">
+    <h2 id="pause-title">Shift paused</h2>
+    <p class="pause-time" id="paused-clock"></p>
+    <p class="pause-context" id="pause-context">Time remaining</p>
+    <form method="dialog"><button class="primary" type="submit" autofocus>Resume</button></form>
+  </dialog>
+  <template id="seal-motion-template">
+    <div class="seal-motion" aria-hidden="true">
+      <div class="seal-belt"></div>
+      <div class="seal-box"><div class="seal-flap"></div><div class="seal-tape"></div><div class="seal-label"></div></div>
+      <div class="seal-receipt"><strong>SHIPPED ✓</strong><span></span></div>
+      <div class="seal-flight"></div>
+    </div>
+  </template>
+  <template id="equipment-icons">
+    <span class="fit-gear case"><i></i><b></b></span>
+    <span class="fit-gear chalk"><i></i><b></b></span>
+    <span class="fit-gear glove"><i></i><b></b></span>
+    <span class="fit-gear balls"><span class="fit-balls"><i></i><b></b><em></em></span></span>
+  </template>
+<script>
+  'use strict';
+
+  const products = {
+    case: { name: 'Cue case', label: 'CASE', width: 4, height: 1 },
+    chalk: { name: 'Chalk pack', label: 'CH', width: 1, height: 1 },
+    glove: { name: 'Glove', label: 'GL', width: 2, height: 1 },
+    set: { name: 'Boxed ball set', label: 'SET', width: 2, height: 2, fragile: true },
+    care: { name: 'Care kit', label: 'CARE', width: 3, height: 1, fragile: true },
+    pad: { name: 'Padding', label: '', width: 1, height: 1, supply: true, protection: true },
+    divider: { name: 'Reusable divider', label: 'DIV', width: 2, height: 1, supply: true, protection: true },
+    'reclaimed-pad': { name: 'Recovered padding', label: '', width: 1, height: 1, supply: true, protection: true },
+    'reclaimed-divider': { name: 'Recovered divider', label: 'DIV', width: 2, height: 1, supply: true, protection: true },
+    tissue: { name: 'Tissue paper', label: 'TISSUE', width: 2, height: 1, supply: true },
+    note: { name: 'Gift note', label: '✉', width: 1, height: 1, supply: true }
+  };
+  const orders = [
+    { title: 'Accessory order', items: ['case', 'chalk', 'chalk', 'glove'] },
+    { title: 'Handle with care', items: ['set', 'care', 'glove', 'chalk'] },
+    { title: 'Double dispatch', items: ['case', 'case', 'set', 'care', 'glove', 'chalk'] }
+  ];
+  const returnOrders = [
+    { title: 'Return RMA-401', items: ['set', 'chalk', 'glove'],
+      returned: [{ kind: 'set', damaged: true }, { kind: 'chalk' }, { kind: 'glove' }],
+      materials: ['reclaimed-pad', 'reclaimed-pad'] },
+    { title: 'Return RMA-402', items: ['case', 'care', 'chalk'],
+      returned: [{ kind: 'case' }, { kind: 'care', damaged: true }, { kind: 'glove' }],
+      materials: ['reclaimed-pad', 'reclaimed-divider'] },
+    { title: 'Return RMA-403', items: ['set', 'care', 'chalk', 'chalk', 'glove'],
+      returned: [{ kind: 'set' }, { kind: 'chalk' }, { kind: 'glove' }, { kind: 'care', damaged: true }],
+      materials: ['reclaimed-divider'] }
+  ];
+  const builderOrders = [
+    { title: 'Slim accessory kit', items: ['case', 'glove', 'chalk', 'chalk'] },
+    { title: 'Fragile care bundle', items: ['set', 'care', 'glove', 'chalk'] },
+    { title: 'Two-case delivery', items: ['case', 'case', 'set', 'care', 'glove', 'chalk'] }
+  ];
+  const schoolLessons = [
+    { id: 'rotate', title: 'Turn the case', sticker: 'Rotation', items: ['case', 'glove', 'chalk', 'chalk'], starArea: 8,
+      hint: 'Select the cue case and use Rotate or R to stand it upright in a narrow carton.' },
+    { id: 'divider', title: 'Share a divider', sticker: 'Divider', items: ['set', 'care'], starArea: 12, materials: ['divider'],
+      hint: 'Put the divider between the two fragile items so it touches an edge of each.' },
+    { id: 'tight', title: 'Use every cell', sticker: 'Tight fit', items: ['case', 'case', 'glove', 'glove', 'chalk', 'chalk', 'chalk'], starArea: 15,
+      hint: 'Lay out the longest pieces first, then use the small pieces to fill the gaps.' }
+  ];
+  const maxSheetWidth = 8;
+  const maxSheetHeight = 5;
+  const foldSeconds = 3;
+  const rushOrders = [
+    orders[0],
+    orders[1],
+    { title: 'Stockroom refill', items: ['case', 'glove', 'glove', 'chalk', 'chalk', 'chalk'] },
+    orders[2],
+    { title: 'Fragile delivery', items: ['set', 'set', 'care', 'chalk'] },
+    { title: 'Pro shop bundle', items: ['case', 'set', 'glove', 'glove', 'chalk', 'chalk'] }
+  ];
+  const giftOrders = [
+    { title: 'Birthday gift', items: ['case', 'glove', 'chalk'], requests: [
+      { kind: 'tissue', target: 'glove' }, { kind: 'note', message: 'Happy birthday! Enjoy your new gear.' }
+    ] },
+    { title: 'Thank-you bundle', items: ['set', 'care', 'chalk'], requests: [
+      { kind: 'together', target: 'care', partner: 'chalk' }, { kind: 'note', message: 'Thanks for always showing up for me.' }
+    ] },
+    { title: 'Celebration set', items: ['case', 'set', 'glove', 'chalk'], requests: [
+      { kind: 'tissue', target: 'set' },
+      { kind: 'together', target: 'glove', partner: 'chalk' },
+      { kind: 'note', message: 'Congratulations! You earned it.' }
+    ] }
+  ];
+  const dailyKits = [
+    ['case', 'glove', 'care'],
+    ['set', 'set', 'glove'],
+    ['case', 'case', 'glove'],
+    ['case', 'case', 'set', 'care'],
+    ['case', 'set', 'glove', 'glove'],
+    ['set', 'care', 'glove', 'glove'],
+    ['case', 'case', 'care', 'glove'],
+    ['case', 'set', 'set'],
+    ['case', 'set', 'care', 'glove'],
+    ['care', 'glove', 'glove'],
+    ['case', 'case', 'set'],
+    ['case', 'set', 'set', 'care']
+  ];
+  const warehouseUpgrades = [
+    { id: 'mailer', name: 'Long mailer', orders: 2, details: 'An 8 × 2 carton for long items. Costs 8 points.' },
+    { id: 'divider', name: 'Reusable divider', orders: 4, details: 'A rotatable 2 × 1 insert. It returns for each fragile order and earns 5 bonus points when it protects an item.' },
+    { id: 'square', name: 'Square carton', orders: 6, details: 'A 5 × 5 carton for deeper layouts. Costs 10 points.' }
+  ];
+  const speedLimitSeconds = 15;
+  const badges = [
+    { id: 'fit', name: 'Perfect Fit', icon: '▦',
+      rule: 'Ship with every cell filled by products, requested gift supplies, or protection. Each insert must protect a different fragile item. Try the Celebration set in Gift Orders.' },
+    { id: 'speed', name: 'Quick Dispatch', icon: '»',
+      rule: 'Ship an order within ' + speedLimitSeconds + ' seconds of receiving it.' },
+    { id: 'warehouse', name: 'Warehouse Master', icon: '✦', rule: 'Unlock every warehouse upgrade.' }
+  ];
+  const cartons = [
+    { name: 'Small', width: 5, height: 3, cost: 5 },
+    { name: 'Medium', width: 7, height: 4, cost: 12 },
+    { name: 'Large', width: 8, height: 5, cost: 20 },
+    { name: 'Long mailer', width: 8, height: 2, cost: 8, upgrade: 'mailer' },
+    { name: 'Square carton', width: 5, height: 5, cost: 10, upgrade: 'square' },
+    { name: 'Mini tray', width: 2, height: 3, cost: 0, schoolOnly: true },
+    { name: 'Slim carton', width: 2, height: 4, cost: 0, schoolOnly: true },
+    { name: 'Practice carton', width: 3, height: 4, cost: 0, schoolOnly: true }
+  ];
+  const classicDuration = 90;
+  const rushDuration = 45;
+  const durations = { classic: classicDuration, rush: rushDuration, daily: classicDuration, gift: 120,
+    double: 120, returns: 150, builder: 150 };
+  const rushBonus = 12;
+  const rushTimeLimit = 60;
+  const timePresets = [
+    { id: 'short', label: 'Short', multiplier: .75 },
+    { id: 'standard', label: 'Standard', multiplier: 1 },
+    { id: 'extended', label: 'Extended', multiplier: 1.5 },
+    { id: 'custom', label: 'Custom' }
+  ];
+  const standardTimer = timePresets[1];
+  const get = id => document.getElementById(id);
+  const box = get('box');
+  const tray = get('tray');
+  const cartonButtons = get('cartons');
+  const feedback = get('feedback');
+  const ship = get('ship');
+  const summary = get('summary');
+  const help = get('help');
+  const themes = get('themes');
+  const upgradesDialog = get('upgrades');
+  const badgesDialog = get('badges');
+  const restartDialog = get('restart-dialog');
+  const pauseDialog = get('pause-dialog');
+  const pauseButton = get('pause-shift');
+  const modePicker = get('mode');
+  const timePicker = get('time-preset');
+  const customMinutesField = get('custom-minutes');
+  const customSecondsField = get('custom-seconds');
+  const lessonPicker = get('school-lesson');
+  const album = get('star-album');
+  const boards = [box, get('box-b')].map((element, index) => {
+    const layer = document.createElement('div');
+    layer.className = 'placed-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    const guide = document.createElement('div');
+    guide.className = 'placement-guide';
+    guide.hidden = true;
+    guide.setAttribute('aria-hidden', 'true');
+    const rotation = document.createElement('div');
+    rotation.className = 'rotation-cue';
+    rotation.setAttribute('aria-hidden', 'true');
+    rotation.innerHTML = '<b>⤾</b><span></span>';
+    return { element, layer, guide, rotation, card: get('dispatch-board-' + (index === 0 ? 'a' : 'b')),
+      label: index === 0 ? 'A' : 'B', cartonIndex: 0, cells: [], cursor: 0, hoverCell: null, shipped: false };
+  });
+  const bestKey = 'bill-magic-pack-and-ship-best';
+  const musicKey = 'bill-magic-pack-and-ship-music';
+  const effectsKey = 'bill-magic-pack-and-ship-effects';
+  const themeKey = 'bill-magic-pack-and-ship-theme';
+  const motionKey = 'bill-magic-pack-and-ship-background-motion';
+  const warehouseKey = 'bill-magic-pack-and-ship-orders-shipped';
+  const badgeKey = 'bill-magic-pack-and-ship-badge-';
+  const schoolStarKey = 'bill-magic-pack-and-ship-school-star-';
+  const timePresetKey = 'bill-magic-pack-and-ship-time-preset';
+  const customTimeKey = 'bill-magic-pack-and-ship-custom-time';
+  const motionToggle = get('background-motion');
+  const equipmentBackdrop = get('equipment-backdrop');
+  const equipmentIcons = get('equipment-icons');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let phase = 'ready';
+  let mode = 'classic';
+  const savedTimer = readSetting(timePresetKey);
+  let timePreset = timePresets.find(preset => preset.id === savedTimer) || standardTimer;
+  const storedCustomTime = Number(readSetting(customTimeKey));
+  const maxCustomTime = Number(customMinutesField.max) * 60 + Number(customSecondsField.max);
+  let customTime = Number.isInteger(storedCustomTime) && storedCustomTime >= 1 && storedCustomTime <= maxCustomTime ?
+    storedCustomTime : classicDuration;
+  let lessonIndex = 0;
+  const schoolStars = new Set(schoolLessons.filter(lesson => readSetting(schoolStarKey + lesson.id) === 'earned')
+    .map(lesson => lesson.id));
+  const albumStickers = new Map(schoolLessons.map(lesson => {
+    const slot = document.createElement('li');
+    const sticker = document.createElement('span');
+    sticker.className = 'album-sticker';
+    sticker.setAttribute('role', 'img');
+    const name = document.createElement('span');
+    name.textContent = lesson.sticker;
+    slot.append(sticker, name);
+    get('album-slots').append(slot);
+    return [lesson.id, sticker];
+  }));
+  let albumFlight = null;
+  let orderIndex = 0;
+  let activeBoard = boards[0];
+  let pieces = [];
+  let returnCase = null;
+  let builderSheet = null;
+  let builderFitPoints = 0;
+  let builderSeconds = 0;
+  let inspectionPassed = false;
+  let inspectionAnswers = [];
+  let giftRequests = [];
+  let selected = null;
+  let drag = null;
+  let suppressClickUntil = 0;
+  let remaining = classicDuration;
+  let deadline = 0;
+  let pausedShift = null;
+  let interval;
+  let score = 0;
+  let dividerPoints = 0;
+  let dailyDate;
+  let dailyResult;
+  let lifetimeOrders = savedOrderCount();
+  let recentUnlocks = [];
+  let recentBadges = [];
+  let orderReceivedAt = 0;
+  const earnedBadges = new Set(badges.filter(badge => readSetting(badgeKey + badge.id) === 'earned').map(badge => badge.id));
+  let musicEnabled = readSetting(musicKey) !== 'off';
+  let effectsEnabled = readSetting(effectsKey) !== 'off';
+  const bestScores = {
+    classic: Number(readSetting(bestKey)) || 0,
+    rush: Number(readSetting(bestKey + '-rush')) || 0,
+    daily: 0,
+    gift: Number(readSetting(bestKey + '-gift')) || 0,
+    double: Number(readSetting(bestKey + '-double')) || 0,
+    returns: Number(readSetting(bestKey + '-returns')) || 0,
+    builder: Number(readSetting(bestKey + '-builder')) || 0
+  };
+  let newlyPlaced = null;
+  let shippingMotion = null;
+
+  // The soundtrack and one-shot cues are synthesized locally.
+  const soundtrack = [
+    { bass: 45, notes: [69, 72, null, 76, 72, null, 67, null] },
+    { bass: 41, notes: [69, 72, null, 74, 72, null, 65, null] },
+    { bass: 48, notes: [67, 72, null, 76, 74, null, 67, null] },
+    { bass: 43, notes: [71, 74, null, 79, 74, null, 67, null] }
+  ];
+  const cues = {
+    start: [[57, 0, .10], [64, .10, .13], [69, .20, .2]],
+    select: [[72, 0, .065]],
+    rotate: [[60, 0, .065], [67, .055, .085]],
+    pack: [[46, 0, .075, 'sine'], [77, .025, .11]],
+    pad: [[83, 0, .05, 'sine'], [76, .04, .08, 'sine']],
+    error: [[51, 0, .10], [47, .085, .15]],
+    clear: [[64, 0, .07], [59, .06, .12]],
+    carton: [[43, 0, .12, 'sine']],
+    ship: [[60, 0, .12], [64, .065, .14], [67, .13, .15], [72, .20, .24]],
+    warn: [[81, 0, .09, 'sine']],
+    finish: [[60, 0, .12], [64, .09, .12], [67, .18, .16], [72, .28, .36]],
+    timeout: [[64, 0, .16], [59, .12, .16], [52, .24, .24]]
+  };
+  let audio;
+  let musicVolume;
+  let effectsVolume;
+  let musicTimer;
+  let nextBeat = 0;
+  let beat = 0;
+
+  function readSetting(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+
+  function saveSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  function savedOrderCount() {
+    const count = Number(readSetting(warehouseKey));
+    return Number.isSafeInteger(count) && count >= 0 ? count : 0;
+  }
+
+  function canUseUpgrade(id) {
+    return mode !== 'daily' && warehouseUpgrades.some(upgrade => upgrade.id === id && lifetimeOrders >= upgrade.orders);
+  }
+
+  function recordShipment() {
+    const previous = Math.max(lifetimeOrders, savedOrderCount());
+    lifetimeOrders = previous + 1;
+    saveSetting(warehouseKey, String(lifetimeOrders));
+    recentUnlocks = warehouseUpgrades.filter(upgrade => upgrade.orders === lifetimeOrders);
+  }
+
+  function unlockedMessage() {
+    return recentUnlocks.length ? ' Warehouse upgrade unlocked: ' + recentUnlocks.map(upgrade => upgrade.name).join(', ') + '.' : '';
+  }
+
+  function renderWarehouseUpgrades() {
+    const next = warehouseUpgrades.find(upgrade => upgrade.orders > lifetimeOrders);
+    const remainingOrders = next ? next.orders - lifetimeOrders : 0;
+    get('upgrades-total').textContent = lifetimeOrders + (lifetimeOrders === 1 ? ' order shipped' : ' orders shipped');
+    get('upgrades-next').textContent = next ? remainingOrders + ' to next upgrade' : 'All upgrades unlocked';
+    const meter = get('upgrades-meter');
+    meter.max = (next || warehouseUpgrades[warehouseUpgrades.length - 1]).orders;
+    meter.value = Math.min(lifetimeOrders, meter.max);
+    get('upgrades-list').replaceChildren(...warehouseUpgrades.map(upgrade => {
+      const unlocked = lifetimeOrders >= upgrade.orders;
+      const entry = document.createElement('li');
+      entry.classList.toggle('unlocked', unlocked);
+      const title = document.createElement('strong');
+      title.textContent = upgrade.name;
+      const details = document.createElement('p');
+      details.textContent = upgrade.details;
+      const status = document.createElement('small');
+      status.textContent = unlocked ? 'Unlocked' : 'Unlocks after ' + upgrade.orders + ' shipped orders';
+      entry.append(title, details, status);
+      return entry;
+    }));
+  }
+
+  function allUpgradesUnlocked() {
+    const count = Math.max(lifetimeOrders, savedOrderCount());
+    return warehouseUpgrades.every(upgrade => count >= upgrade.orders);
+  }
+
+  function earnBadge(id) {
+    if (earnedBadges.has(id)) return false;
+    const key = badgeKey + id;
+    earnedBadges.add(id);
+    if (readSetting(key) === 'earned') return false;
+    saveSetting(key, 'earned');
+    return true;
+  }
+
+  function newBadgeMessage() {
+    if (recentBadges.length === 0) return '';
+    const label = recentBadges.length === 1 ? 'Badge earned' : 'Badges earned';
+    return ' ' + label + ': ' + recentBadges.map(badge => badge.name).join(', ') + '.';
+  }
+
+  function renderBadges() {
+    if (allUpgradesUnlocked()) earnBadge('warehouse');
+    badges.forEach(({ id }) => {
+      if (readSetting(badgeKey + id) === 'earned') earnedBadges.add(id);
+    });
+    get('badges-progress').textContent = earnedBadges.size + ' of ' + badges.length + ' badges earned';
+    get('badges-list').replaceChildren(...badges.map(badge => {
+      const earned = earnedBadges.has(badge.id);
+      const entry = document.createElement('li');
+      entry.classList.toggle('earned', earned);
+      const icon = document.createElement('span');
+      icon.className = 'badge-emblem ' + badge.id;
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = badge.icon;
+      const card = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = badge.name;
+      const rule = document.createElement('p');
+      rule.className = 'badge-rule';
+      rule.textContent = badge.rule;
+      const status = document.createElement('small');
+      status.className = 'badge-status';
+      status.textContent = earned ? 'Earned' : 'Locked';
+      card.append(title, rule, status);
+      entry.append(icon, card);
+      return entry;
+    }));
+  }
+
+  function restoreTheme() {
+    const saved = readSetting(themeKey);
+    const choices = [...themes.querySelectorAll('input[name="theme"]')];
+    const selectedTheme = choices.find(choice => choice.value === saved) || choices[0];
+    selectedTheme.checked = true;
+    document.documentElement.dataset.theme = selectedTheme.value;
+  }
+
+  function renderEquipmentBackdrop() {
+    equipmentBackdrop.hidden = phase !== 'ready' || !motionToggle.checked;
+  }
+
+  function applyBackgroundMotion(enabled) {
+    document.documentElement.dataset.backgroundMotion = enabled ? 'on' : 'off';
+    motionToggle.checked = enabled;
+    renderEquipmentBackdrop();
+  }
+
+  function restoreBackgroundMotion() {
+    const saved = readSetting(motionKey);
+    applyBackgroundMotion(saved === 'on' || (saved !== 'off' && !reducedMotion.matches));
+  }
+
+  function utcDay() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function dailyBestKey() {
+    return bestKey + '-daily-' + dailyDate;
+  }
+
+  function usesTimePresets() {
+    return mode !== 'school' && mode !== 'daily';
+  }
+
+  function adjustedTime(seconds, preset = timePreset) {
+    return Math.round(seconds * (usesTimePresets() ? (preset.multiplier || 1) : 1));
+  }
+
+  function isCustomTimer(preset = timePreset) {
+    return usesTimePresets() && preset.id === 'custom';
+  }
+
+  function startingTime(preset = timePreset) {
+    return isCustomTimer(preset) ? customTime : adjustedTime(durations[mode] || 0, preset);
+  }
+
+  function rushTimerCap() {
+    return isCustomTimer() ? Math.max(rushTimeLimit, customTime + rushTimeLimit - rushDuration) :
+      adjustedTime(rushTimeLimit);
+  }
+
+  function customTimeFromFields() {
+    const total = customMinutesField.valueAsNumber * 60 + customSecondsField.valueAsNumber;
+    return customMinutesField.validity.valid && customSecondsField.validity.valid && total >= 1 ? total : null;
+  }
+
+  function restoreCustomFields() {
+    customMinutesField.value = Math.floor(customTime / 60);
+    customSecondsField.value = customTime % 60;
+  }
+
+  function formatTime(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function runBestKey() {
+    if (mode === 'daily') return dailyBestKey();
+    const standardKey = mode === 'classic' ? bestKey : bestKey + '-' + mode;
+    if (isCustomTimer()) return standardKey + '-custom-' + customTime;
+    return timePreset === standardTimer ? standardKey : standardKey + '-' + timePreset.id;
+  }
+
+  function renderTimePresets() {
+    const available = usesTimePresets() && phase !== 'playing';
+    get('time-control').hidden = !available;
+    const showCustom = available && isCustomTimer();
+    get('custom-timer').hidden = !showCustom;
+    const invalid = showCustom && customTimeFromFields() === null;
+    const error = get('custom-time-error');
+    error.hidden = !invalid;
+    error.textContent = invalid ? 'Enter a time from 0:01 to 99:59, with seconds from 0 to 59.' : '';
+    for (const field of [customMinutesField, customSecondsField]) {
+      if (invalid) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    }
+    ship.disabled = invalid;
+    if (!available) return;
+    timePresets.forEach((preset, index) => {
+      timePicker.options[index].textContent = preset.label + ' · ' + formatTime(startingTime(preset));
+    });
+    timePicker.value = timePreset.id;
+  }
+
+  function setDailyDate() {
+    dailyDate = utcDay();
+    bestScores.daily = Number(readSetting(dailyBestKey())) || 0;
+  }
+
+  function dailyOrder(date) {
+    const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
+    const kit = dailyKits[day % dailyKits.length];
+    const chalkCount = 1 + Math.floor(day / dailyKits.length) % 3;
+    return { title: 'Daily Zhiyuan order', items: [...kit, ...Array(chalkCount).fill('chalk')] };
+  }
+
+  function orderTotal() {
+    if (mode === 'rush') return '';
+    if (mode === 'double') return '/2';
+    return '/' + (mode === 'daily' ? 1 : shiftOrders().length);
+  }
+
+  function shiftOrders() {
+    if (mode === 'gift') return giftOrders;
+    if (mode === 'builder') return builderOrders;
+    return mode === 'returns' ? returnOrders : orders;
+  }
+
+  function unlockAudio() {
+    if (!audio) {
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      if (!AudioEngine) return;
+      try { audio = new AudioEngine(); } catch { return; }
+      musicVolume = audio.createGain();
+      effectsVolume = audio.createGain();
+      musicVolume.gain.value = 0;
+      effectsVolume.gain.value = effectsEnabled ? .72 : 0;
+      musicVolume.connect(audio.destination);
+      effectsVolume.connect(audio.destination);
+    }
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  }
+
+  function playNote(output, pitch, start, length, volume, wave = 'triangle') {
+    const voice = audio.createOscillator();
+    const envelope = audio.createGain();
+    voice.type = wave;
+    voice.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    envelope.gain.setValueAtTime(.001, start);
+    envelope.gain.exponentialRampToValueAtTime(volume, start + .012);
+    envelope.gain.exponentialRampToValueAtTime(.001, start + length);
+    voice.connect(envelope).connect(output);
+    voice.start(start);
+    voice.stop(start + length + .01);
+    voice.addEventListener('ended', () => {
+      voice.disconnect();
+      envelope.disconnect();
+    }, { once: true });
+  }
+
+  function sound(name) {
+    if (!audio || !effectsEnabled || document.hidden) return;
+    const start = audio.currentTime + .015;
+    cues[name].forEach(([pitch, offset, length, wave]) => {
+      playNote(effectsVolume, pitch, start + offset, length, name === 'warn' ? .12 : .17, wave);
+    });
+  }
+
+  function queueMusic() {
+    if (audio.state !== 'running') return;
+    if (nextBeat < audio.currentTime) nextBeat = audio.currentTime + .018;
+    while (nextBeat < audio.currentTime + .17) {
+      const step = beat % 8;
+      const bar = soundtrack[Math.floor(beat / 8) % soundtrack.length];
+      const pitch = bar.notes[step];
+      if (pitch !== null) playNote(musicVolume, pitch, nextBeat, .20, .14, 'sine');
+      if (step % 4 === 0) {
+        playNote(musicVolume, bar.bass + (step === 4 ? 7 : 0), nextBeat, .36, .16, 'triangle');
+        playNote(musicVolume, 34, nextBeat, .09, .12, 'sine');
+      }
+      if (step === 2 || step === 6) playNote(musicVolume, 90, nextBeat, .032, .03, 'triangle');
+      nextBeat += .28;
+      beat++;
+    }
+  }
+
+  function syncMusic() {
+    if (!audio) return;
+    const playing = musicEnabled && phase === 'playing' && !document.hidden;
+    musicVolume.gain.setTargetAtTime(playing ? .32 : 0, audio.currentTime, .025);
+    if (playing && !musicTimer) {
+      nextBeat = audio.currentTime + .04;
+      musicTimer = setInterval(queueMusic, 75);
+      queueMusic();
+    }
+    if (!playing && musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = undefined;
+    }
+  }
+
+  function renderAudioSettings() {
+    for (const [id, enabled] of [['music-toggle', musicEnabled], ['effects-toggle', effectsEnabled]]) {
+      const button = get(id);
+      button.setAttribute('aria-pressed', String(enabled));
+      button.querySelector('.audio-state').textContent = enabled ? 'on' : 'off';
+    }
+  }
+
+  function animate(element, className) {
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+
+  const carton = (board = activeBoard) => builderSheet ?
+    { name: 'Custom carton', width: builderSheet.width, height: builderSheet.height, cost: 0 } : cartons[board.cartonIndex];
+  const product = piece => products[piece.kind];
+  const footprint = piece => {
+    const { width, height } = product(piece);
+    return piece.turned ? { width: height, height: width } : { width, height };
+  };
+  const pieceAt = (x, y, board = activeBoard) => pieces.find(piece => {
+    if (piece.board !== board || piece.x === null) return false;
+    const { width, height } = footprint(piece);
+    return x >= piece.x && x < piece.x + width && y >= piece.y && y < piece.y + height;
+  });
+  const coordinates = (index, board = activeBoard) => ({ x: index % carton(board).width, y: Math.floor(index / carton(board).width) });
+
+  function announce(message, error = false, shake = true) {
+    feedback.textContent = message;
+    feedback.classList.toggle('error', error);
+    if (error) {
+      sound('error');
+      if (shake) animate(activeBoard.element, 'knock');
+    }
+  }
+
+  function sharesEdge(first, second) {
+    if (first?.x == null || second?.x == null || first.board !== second.board) return false;
+    const a = footprint(first);
+    const b = footprint(second);
+    const overlapX = first.x < second.x + b.width && second.x < first.x + a.width;
+    const overlapY = first.y < second.y + b.height && second.y < first.y + a.height;
+    const side = first.x + a.width === second.x || second.x + b.width === first.x;
+    const end = first.y + a.height === second.y || second.y + b.height === first.y;
+    return (side && overlapY) || (end && overlapX);
+  }
+
+  function hasProtection(piece) {
+    return pieces.some(insert => product(insert).protection && sharesEdge(piece, insert));
+  }
+
+  function protectionHasNoFiller(inserts, fragile) {
+    if (inserts.length === 0) return true;
+    const [insert, ...others] = inserts;
+    return fragile.some(item => sharesEdge(insert, item) &&
+      protectionHasNoFiller(others, fragile.filter(candidate => candidate !== item)));
+  }
+
+  function isPerfectFit() {
+    const packed = pieces.filter(piece => piece.board === activeBoard);
+    const filledCells = packed.reduce((filled, piece) => {
+      const { width, height } = footprint(piece);
+      return filled + width * height;
+    }, 0);
+    if (filledCells !== carton().width * carton().height) return false;
+    const inserts = packed.filter(piece => product(piece).protection);
+    const fragile = packed.filter(piece => product(piece).fragile);
+    return protectionHasNoFiller(inserts, fragile);
+  }
+
+  function awardShipmentBadges(elapsedMs, perfectFit) {
+    const qualified = {
+      fit: perfectFit,
+      speed: elapsedMs <= speedLimitSeconds * 1000,
+      warehouse: allUpgradesUnlocked()
+    };
+    recentBadges = badges.filter(({ id }) => qualified[id] && earnBadge(id));
+  }
+
+  function giftRequestMet({ kind, target, partner }) {
+    if (kind === 'note') return pieces.some(piece => piece.kind === 'note' && piece.y === 0);
+    const match = kind === 'tissue' ? kind : partner;
+    return pieces.some(item => item.kind === target && pieces.some(other => other.kind === match && sharesEdge(item, other)));
+  }
+
+  function giftRequestText({ kind, target, partner }) {
+    if (kind === 'note') return 'Put the gift note in the top row.';
+    const item = products[target].name.toLowerCase();
+    if (kind === 'tissue') return 'Lay tissue paper along an edge of the ' + item + '.';
+    return 'Keep the ' + item + ' and ' + products[partner].name.toLowerCase() + ' touching along an edge.';
+  }
+
+  function canFit(piece, x, y, board = activeBoard) {
+    const { width, height } = footprint(piece);
+    if (board.shipped || x < 0 || y < 0 || x + width > carton(board).width || y + height > carton(board).height) return false;
+    for (let row = y; row < y + height; row++) {
+      for (let column = x; column < x + width; column++) {
+        const occupant = pieceAt(column, row, board);
+        if (occupant && occupant !== piece.source) return false;
+      }
+    }
+    return true;
+  }
+
+  function buildInspection() {
+    inspectionAnswers = [];
+    const fields = get('return-fields');
+    fields.replaceChildren();
+    if (!returnCase) return;
+    const dispositions = [
+      ['reuse', 'Reuse intact item'],
+      ['replace', 'Replace damaged item'],
+      ['aside', 'Set aside wrong item']
+    ];
+    const received = returnCase.returned.map(item => item.kind);
+    const unmatched = [...returnCase.items];
+    received.forEach(kind => {
+      const index = unmatched.indexOf(kind);
+      if (index !== -1) unmatched.splice(index, 1);
+    });
+    function addField(title, detail, options, answer) {
+      const row = document.createElement('label');
+      row.className = 'return-entry';
+      const description = document.createElement('span');
+      description.textContent = title;
+      if (detail) {
+        const condition = document.createElement('small');
+        condition.textContent = detail;
+        description.append(condition);
+      }
+      const input = document.createElement('select');
+      input.append(new Option('Select…', ''), ...options.map(([value, label]) => new Option(label, value)));
+      input.addEventListener('change', () => input.removeAttribute('aria-invalid'));
+      row.append(description, input);
+      fields.append(row);
+      inspectionAnswers.push({ input, answer });
+    }
+    returnCase.returned.forEach(({ kind, damaged }) => {
+      const answer = returnCase.items.includes(kind) ? (damaged ? 'replace' : 'reuse') : 'aside';
+      addField(products[kind].name, damaged ? 'Damaged' : 'Intact', dispositions, answer);
+    });
+    const missingOptions = [...new Set(returnCase.items)].map(kind => [kind, products[kind].name]);
+    addField('Missing item', 'Compare quantities on the original order.',
+      [['none', 'Nothing missing'], ...missingOptions], unmatched[0] || 'none');
+    const materials = [...new Set(returnCase.materials)].map(kind => {
+      const quantity = returnCase.materials.filter(item => item === kind).length;
+      return quantity + ' × ' + products[kind].name.toLowerCase();
+    });
+    get('recovered-materials').textContent = 'Reusable materials in this parcel: ' + materials.join(', ') + '.';
+  }
+
+  function checkInspection() {
+    tick();
+    if (phase !== 'playing' || !returnCase || inspectionPassed) return;
+    const incorrect = inspectionAnswers.filter(({ input, answer }) => {
+      input.setAttribute('aria-invalid', String(input.value !== answer));
+      return input.value !== answer;
+    });
+    if (incorrect.length) {
+      announce('Review the highlighted inspection choices against the original order.', true);
+      incorrect[0].input.focus();
+      return;
+    }
+    inspectionPassed = true;
+    sound('carton');
+    render();
+    animate(box, 'unpack');
+    announce('Inspection approved. Repack the full order with intact items, replacements, and recovered protection.');
+    tray.querySelector('button').focus();
+  }
+
+  function builderSpace() {
+    const goods = pieces.filter(piece => !product(piece).supply).map(product);
+    const used = goods.reduce((total, item) => total + item.width * item.height, 0);
+    const { width, height } = builderSheet;
+    const unused = width * height - used;
+    const needsProtection = goods.some(item => item.fragile);
+    const eachFits = goods.every(item => (item.width <= width && item.height <= height) ||
+      (item.height <= width && item.width <= height));
+    return { canPack: eachFits && unused >= Number(needsProtection), unused };
+  }
+
+  function renderBuilder() {
+    const building = Boolean(builderSheet && !builderSheet.sealed);
+    get('builder-workbench').hidden = !building;
+    get('refold-carton').hidden = !builderSheet?.sealed || phase !== 'playing';
+    if (!building) return false;
+    const { width, height, history } = builderSheet;
+    const sheet = get('cardboard-sheet');
+    sheet.style.setProperty('--sheet-cols', width);
+    sheet.style.setProperty('--sheet-rows', height);
+    get('sheet-size').textContent = width + ' × ' + height + ' cells';
+    const { canPack, unused } = builderSpace();
+    const estimate = get('sheet-fit');
+    estimate.classList.toggle('small-fit', !canPack);
+    estimate.textContent = canPack ? 'Fit bonus if shipped: ' + Math.max(0, 100 - 4 * unused) + ' points.' :
+      'The sheet is too small for this order. Undo an edge fold to make room.';
+    get('fold-width').disabled = phase !== 'playing' || width <= 2;
+    get('fold-height').disabled = phase !== 'playing' || height <= 2;
+    get('undo-fold').disabled = phase !== 'playing' || history.length === 0;
+    get('seal-folds').disabled = phase !== 'playing' || !canPack;
+    return true;
+  }
+
+  function spendFold() {
+    builderSeconds += foldSeconds;
+    deadline -= foldSeconds * 1000;
+    tick();
+    return phase === 'playing';
+  }
+
+  function foldSheet(axis) {
+    tick();
+    if (phase !== 'playing' || !builderSheet || builderSheet.sealed || builderSheet[axis] <= 2) return;
+    builderSheet.history.push(axis);
+    builderSheet[axis]--;
+    if (!spendFold()) return;
+    render();
+    sound('carton');
+    animate(get('cardboard-sheet'), 'fold-' + axis);
+    announce('Folded to ' + builderSheet.width + ' × ' + builderSheet.height + '. ' + foldSeconds + ' seconds spent.');
+    if (get('fold-' + axis).disabled) get('undo-fold').focus();
+  }
+
+  function sealBuilder() {
+    tick();
+    if (phase !== 'playing' || !builderSheet || builderSheet.sealed || !builderSpace().canPack || !spendFold()) return;
+    builderSheet.sealed = true;
+    buildBoard();
+    render();
+    animate(box, 'unpack');
+    sound('carton');
+    announce('Walls folded. Start packing your custom carton.');
+    tray.querySelector('button').focus();
+  }
+
+  function renderWorkStage() {
+    const inspecting = Boolean(returnCase && !inspectionPassed);
+    const building = renderBuilder();
+    const waiting = inspecting || building;
+    get('returns-inspection').hidden = !inspecting;
+    get('original-order-label').hidden = !returnCase;
+    get('station-title').textContent = inspecting ? 'Returns station' : building ? 'Carton workshop' : 'Packing bench';
+    get('box-label').hidden = waiting;
+    [get('bench'), tray, get('rack-head')].forEach(element => { element.hidden = waiting; });
+    get('carton-heading').hidden = inspecting || Boolean(builderSheet);
+    cartonButtons.hidden = get('carton-heading').hidden;
+    get('carton-note').hidden = inspecting;
+    inspectionAnswers.forEach(({ input }) => { input.disabled = phase !== 'playing'; });
+    get('confirm-inspection').disabled = phase !== 'playing';
+    return waiting;
+  }
+
+  function loadOrder() {
+    if (drag) cancelDrag();
+    const double = mode === 'double';
+    const school = mode === 'school';
+    const order = school ? schoolLessons[lessonIndex] : mode === 'daily' ? dailyOrder(dailyDate) :
+      mode === 'rush' ? rushOrders[orderIndex % rushOrders.length] : shiftOrders()[double ? 0 : orderIndex];
+    returnCase = mode === 'returns' ? order : null;
+    builderSheet = mode === 'builder' ? { width: maxSheetWidth, height: maxSheetHeight, history: [], sealed: false } : null;
+    inspectionPassed = false;
+    const orderLists = double ? [orders[0].items, orders[1].items] : [order.items];
+    giftRequests = order.requests || [];
+    const kinds = orderLists.flat();
+    const fragileOrders = returnCase || school ? 0 : orderLists.filter(items => items.some(kind => products[kind].fragile)).length;
+    for (let count = 0; count < fragileOrders; count++) {
+      kinds.push('pad', 'pad', 'pad');
+      if (canUseUpgrade('divider')) {
+        kinds.push('divider');
+      }
+    }
+    kinds.push(...giftRequests.filter(request => request.kind !== 'together').map(request => request.kind));
+    if (returnCase) kinds.push(...returnCase.materials);
+    if (school && order.materials) kinds.push(...order.materials);
+    const salvage = returnCase?.returned.filter(item => !item.damaged).map(item => item.kind) || [];
+    pieces = kinds.map((kind, index) => {
+      const returnedIndex = salvage.indexOf(kind);
+      const origin = returnCase && !products[kind].supply ? (returnedIndex === -1 ? 'Replacement' : 'Intact return') : '';
+      if (returnedIndex !== -1) salvage.splice(returnedIndex, 1);
+      return { kind, index, board: null, x: null, y: null, turned: false, origin };
+    });
+    boards.forEach((board, index) => {
+      board.cartonIndex = 0;
+      board.shipped = false;
+      board.items = orderLists[index] || [];
+      board.card.hidden = !double;
+    });
+    activeBoard = boards[0];
+    (double ? boards[0].card.querySelector('.board-area') : get('standard-board')).append(box);
+    get('standard-board').hidden = double;
+    get('bench').classList.toggle('double-bench', double);
+    if (!double) {
+      boards[1].cells = [];
+      boards[1].element.replaceChildren();
+    }
+    selected = null;
+    get('order-title').textContent = double ? 'Double Order Dispatch' : order.title;
+    get('order-number').textContent = school ? 'Packing School' : double ? 'Two orders · One timer' : mode === 'daily' ? dailyDate + ' UTC' :
+      'Order ' + (orderIndex + 1) + (mode === 'rush' ? ' · Endless Rush' : ' of ' + shiftOrders().length);
+    get('carton-note').textContent = school ? 'Use the fewest carton cells to earn a star.' :
+      double ? 'Carton choices and Clear carton apply to the selected carton.' :
+      returnCase ? 'Place recovered protection along the edge of each fragile item.' :
+      builderSheet ? 'Smaller cartons earn more fit points. Leave room for protection if the order is fragile.' :
+      mode === 'daily' ? 'Smaller cartons, faster shipping, and less wasted space earn more points.' :
+      'Lower carton costs leave more points for your shift.';
+    buildInspection();
+    boards.slice(0, double ? 2 : 1).forEach(buildBoard);
+    render();
+    if (phase === 'playing') orderReceivedAt = performance.now();
+  }
+
+  function buildBoard(board = activeBoard) {
+    const { width, height, name } = carton(board);
+    board.element.style.setProperty('--cols', width);
+    board.element.style.setProperty('--rows', height);
+    const label = mode === 'double' ? 'Carton ' + board.label + ', ' + name : name + ' carton';
+    board.element.setAttribute('aria-label', label + ', ' + width + ' columns by ' + height + ' rows');
+    board.cells = Array.from({ length: width * height }, (_, index) => {
+      const cell = document.createElement('button');
+      cell.className = 'cell';
+      cell.type = 'button';
+      cell.dataset.cell = index;
+      return cell;
+    });
+    board.guide.hidden = true;
+    board.rotation.classList.remove('active');
+    board.element.replaceChildren(...board.cells, board.layer, board.guide, board.rotation);
+    board.cursor = 0;
+    board.hoverCell = null;
+  }
+
+  function renderStats() {
+    const school = mode === 'school';
+    get('time-label').textContent = school ? 'Practice' : 'Time left';
+    get('orders-label').textContent = school ? 'Lesson' : 'Shipped';
+    get('score-label').textContent = school ? 'Stars' : 'Score';
+    get('time').setAttribute('role', school ? 'status' : 'timer');
+    get('time').textContent = school ? 'Untimed' : formatTime(remaining);
+    get('time').classList.toggle('urgent', !school && remaining <= 15);
+    get('time').classList.toggle('critical', !school && phase === 'playing' && remaining <= 5);
+    get('shipped').textContent = school ? (lessonIndex + 1) + '/' + schoolLessons.length : orderIndex + orderTotal();
+    get('score').textContent = school ? schoolStars.size + '/' + schoolLessons.length : score;
+    get('best-info').hidden = school;
+    if (school) return;
+    const bestLabel = { classic: 'Best shift score: ', rush: 'Endless Rush best: ', daily: 'Daily best: ',
+      gift: 'Gift Orders best: ', double: 'Double Order Dispatch best: ', returns: 'Returns Desk best: ',
+      builder: 'Carton Builder best: ' };
+    const qualifier = usesTimePresets() && timePreset !== standardTimer ?
+      ' (' + timePreset.label + (isCustomTimer() ? ' ' + formatTime(customTime) : '') + ')' : '';
+    get('personal-best').textContent = bestLabel[mode] + bestScores[mode] + qualifier;
+  }
+
+  function renderManifest() {
+    get('order-items').hidden = mode === 'double';
+    const kinds = [...new Set(pieces.filter(piece => !product(piece).supply).map(piece => piece.kind))];
+    get('order-items').replaceChildren(...kinds.map(kind => {
+      const { name, fragile } = products[kind];
+      const matching = pieces.filter(piece => piece.kind === kind);
+      const packed = matching.filter(piece => piece.x !== null).length;
+      const complete = packed === matching.length && (!fragile || matching.every(hasProtection));
+      const detail = fragile ? (complete ? 'Protected' : 'Protection required') : '';
+      const li = document.createElement('li');
+      if (returnCase && !inspectionPassed) {
+        li.textContent = name + ' ×' + matching.length;
+        return li;
+      }
+      li.innerHTML = '<span class="check' + (complete ? ' done' : '') + '" aria-label="' +
+        (complete ? 'Complete' : 'Incomplete') + '">' + (complete ? '✓' : '') + '</span><div><strong>' +
+        name + '</strong> <span aria-label="' + packed + ' of ' + matching.length + ' packed"> ' + packed +
+        '/' + matching.length + '</span>' + (detail ? '<small>' + detail + '</small>' : '') + '</div>';
+      return li;
+    }));
+    get('gift-requests').hidden = giftRequests.length === 0;
+    get('gift-request-list').replaceChildren(...giftRequests.map(request => {
+      const met = giftRequestMet(request);
+      const entry = document.createElement('li');
+      const status = document.createElement('span');
+      status.className = 'check' + (met ? ' done' : '');
+      status.setAttribute('role', 'img');
+      status.setAttribute('aria-label', met ? 'Met' : 'Pending');
+      status.textContent = met ? '✓' : '';
+      const text = document.createElement('span');
+      text.textContent = giftRequestText(request);
+      if (request.message) {
+        const message = document.createElement('small');
+        message.textContent = '“' + request.message + '”';
+        text.append(message);
+      }
+      entry.append(status, text);
+      return entry;
+    }));
+  }
+
+  function renderCartons() {
+    [...cartonButtons.children].forEach((button, index) => {
+      const { upgrade, schoolOnly } = cartons[index];
+      const school = mode === 'school';
+      button.hidden = school ? !schoolOnly && index > 1 : Boolean(schoolOnly || (upgrade && !canUseUpgrade(upgrade)));
+      button.querySelector('.fee').hidden = school;
+      button.disabled = button.hidden || phase !== 'playing' || activeBoard.shipped || Boolean(returnCase && !inspectionPassed);
+      button.setAttribute('aria-pressed', String(index === activeBoard.cartonIndex));
+    });
+  }
+
+  function renderTray() {
+    const focusedKind = tray.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
+    const available = pieces.filter(piece => piece.x === null);
+    const kinds = [...new Set(available.map(piece => piece.kind))];
+    tray.replaceChildren(...kinds.map(kind => {
+      const copies = available.filter(piece => piece.kind === kind);
+      const active = selected && copies.includes(selected.source);
+      const item = copies[0];
+      const { name, fragile } = product(item);
+      const { width, height } = footprint(active ? selected : item);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'item piece ' + kind;
+      button.dataset.kind = kind;
+      button.dataset.piece = active ? selected.source.index : item.index;
+      button.disabled = phase !== 'playing' || Boolean(returnCase && !inspectionPassed) || builderSheet?.sealed === false;
+      button.setAttribute('aria-pressed', String(Boolean(active)));
+      button.innerHTML = '<span class="swatch" aria-hidden="true"></span><span><b>' + name +
+        (copies.length > 1 ? ' ×' + copies.length : '') + '</b><small>' + width + '×' + height +
+        (fragile ? ' · fragile' : '') + '</small>' + renderPieceOrigin(copies) + '</span>';
+      return button;
+    }));
+    if (focusedKind) (tray.querySelector('[data-kind="' + focusedKind + '"]') || activeBoard.cells[activeBoard.cursor]).focus();
+  }
+
+  function renderPieceOrigin(copies) {
+    const reused = copies.filter(piece => piece.origin === 'Intact return').length;
+    const replacements = copies.filter(piece => piece.origin === 'Replacement').length;
+    if (!reused && !replacements) return '';
+    const details = [];
+    if (reused) details.push(reused + ' intact return');
+    if (replacements) details.push(replacements + ' replacement');
+    return '<small>' + details.join(' · ') + '</small>';
+  }
+
+  function renderBoard(board) {
+    let droppedTile;
+    board.layer.replaceChildren(...pieces.filter(piece => piece.board === board).map(piece => {
+      const { width, height } = footprint(piece);
+      const tile = document.createElement('div');
+      tile.className = 'piece placed ' + piece.kind + (height > width ? ' vertical' : '') +
+        (selected?.source === piece ? ' moving' : '');
+      if (newlyPlaced?.piece === piece) droppedTile = tile;
+      tile.style.gridArea = (piece.y + 1) + ' / ' + (piece.x + 1) + ' / span ' + height + ' / span ' + width;
+      tile.innerHTML = '<span>' + product(piece).label + (product(piece).fragile ? '<b class="fragile-mark">!</b>' : '') + '</span>';
+      return tile;
+    }));
+    if (droppedTile) {
+      const origin = newlyPlaced.origin;
+      if (origin && !reducedMotion.matches) {
+        const rect = droppedTile.getBoundingClientRect();
+        droppedTile.style.setProperty('--snap-x', Math.max(-24, Math.min(24, origin.left - rect.left)) + 'px');
+        droppedTile.style.setProperty('--snap-y', Math.max(-24, Math.min(24, origin.top - rect.top)) + 'px');
+      }
+      droppedTile.classList.add('dropped');
+    }
+    board.cells.forEach((cell, index) => {
+      const { x, y } = coordinates(index, board);
+      const occupant = pieceAt(x, y, board);
+      cell.disabled = phase !== 'playing' || board.shipped || Boolean(returnCase && !inspectionPassed) || builderSheet?.sealed === false;
+      cell.tabIndex = index === board.cursor ? 0 : -1;
+      cell.setAttribute('aria-label', 'Row ' + (y + 1) + ', column ' + (x + 1) + ', ' +
+        (occupant ? product(occupant).name : 'empty'));
+    });
+    renderPreview(board);
+  }
+
+  function renderPreview(board = activeBoard) {
+    let target, size, legal, occupant;
+    if (board.hoverCell !== null && phase === 'playing' && !board.shipped) {
+      target = coordinates(board.hoverCell, board);
+      if (selected) {
+        size = footprint(selected);
+        legal = canFit(selected, target.x, target.y, board);
+      } else {
+        occupant = pieceAt(target.x, target.y, board);
+      }
+    }
+    board.guide.hidden = !size;
+    if (size) {
+      const { width, height } = carton(board);
+      const percent = value => 100 * value + '%';
+      board.guide.dataset.valid = String(legal);
+      Object.assign(board.guide.style, {
+        left: percent(target.x / width), top: percent(target.y / height),
+        width: percent(Math.min(size.width, width - target.x) / width),
+        height: percent(Math.min(size.height, height - target.y) / height)
+      });
+    }
+    board.cells.forEach((cell, index) => {
+      const { x, y } = coordinates(index, board);
+      const covered = size && x >= target.x && x < target.x + size.width &&
+        y >= target.y && y < target.y + size.height;
+      cell.classList.toggle('valid', Boolean(covered && legal));
+      cell.classList.toggle('invalid', Boolean(covered && !legal));
+      cell.classList.toggle('selectable', Boolean(occupant && pieceAt(x, y, board) === occupant));
+    });
+  }
+
+  function renderDispatchControls() {
+    const { name, width, height } = carton();
+    const double = mode === 'double';
+    get('box-label').textContent = (double ? 'Carton ' + activeBoard.label + ' · ' : '') + name + ' · ' + width + ' × ' + height;
+    get('carton-heading').textContent = double ? 'Choose a size for carton ' + activeBoard.label : 'Choose a carton';
+    get('clear').disabled = phase !== 'playing' || activeBoard.shipped || !pieces.some(piece => piece.board === activeBoard);
+    if (!double) return;
+    boards.forEach(board => {
+      const choose = board.card.querySelector('.dispatch-select');
+      const size = carton(board);
+      board.card.querySelector('.dispatch-size').textContent = size.name + ' · ' + size.width + ' × ' + size.height;
+      choose.disabled = phase !== 'playing' || board.shipped;
+      choose.setAttribute('aria-pressed', String(activeBoard === board));
+      board.card.classList.toggle('active', activeBoard === board);
+      const send = board.card.querySelector('.dispatch-ship');
+      send.disabled = phase !== 'playing' || board.shipped;
+      send.textContent = board.shipped ? 'Carton ' + board.label + ' shipped' : 'Ship carton ' + board.label;
+    });
+  }
+
+  function renderPackingLists() {
+    for (const board of boards) {
+      const entries = [...new Set(board.items)].map(kind => {
+        const needed = board.items.filter(item => item === kind).length;
+        const packed = pieces.filter(piece => piece.board === board && piece.kind === kind);
+        const protectedItems = packed.every(piece => !product(piece).fragile || hasProtection(piece));
+        const row = document.createElement('li');
+        const done = packed.length === needed && protectedItems;
+        row.classList.toggle('done', done);
+        row.textContent = (done ? '✓ ' : '') + products[kind].name + ' ' + packed.length + '/' + needed +
+          (protectedItems ? '' : ' · needs padding');
+        return row;
+      });
+      const extra = pieces.find(piece => piece.board === board && !product(piece).supply && !board.items.includes(piece.kind));
+      if (extra) {
+        const row = document.createElement('li');
+        row.textContent = 'Extra item: ' + product(extra).name;
+        entries.push(row);
+      }
+      board.card.querySelector('.dispatch-order-items').replaceChildren(...entries);
+    }
+  }
+
+  function activateBoard(board) {
+    if (activeBoard === board || board.shipped) return;
+    activeBoard = board;
+    renderCartons();
+    renderDispatchControls();
+  }
+
+  function renderSchool() {
+    const school = mode === 'school';
+    get('school-lesson-control').hidden = !school;
+    get('school-hint').hidden = !school;
+    get('retry-lesson').hidden = !school || phase !== 'school-complete';
+    album.hidden = !school;
+    if (!school) return;
+    renderStarAlbum();
+    get('school-hint').textContent = schoolLessons[lessonIndex].hint;
+    for (const [index, lesson] of schoolLessons.entries()) {
+      lessonPicker.options[index].textContent = (index + 1) + '. ' + lesson.title + (schoolStars.has(lesson.id) ? ' ★' : '');
+    }
+    lessonPicker.value = String(lessonIndex);
+  }
+
+  function renderStarAlbum() {
+    get('album-count').textContent = schoolStars.size + ' of ' + schoolLessons.length + ' stickers';
+    for (const [id, sticker] of albumStickers) {
+      const earned = schoolStars.has(id);
+      const placed = earned && id !== albumFlight?.id;
+      sticker.classList.toggle('earned', placed);
+      sticker.textContent = placed ? '★' : '☆';
+      sticker.setAttribute('aria-label', earned ? 'Star earned' : 'Star locked');
+    }
+  }
+
+  function clearAlbumFlight() {
+    if (!albumFlight) return;
+    const { flyer, motion } = albumFlight;
+    albumFlight = null;
+    motion.cancel();
+    flyer.remove();
+    renderStarAlbum();
+  }
+
+  function flyStarToAlbum(lesson) {
+    const sticker = albumStickers.get(lesson.id);
+    if (reducedMotion.matches || typeof sticker.animate !== 'function') return;
+    clearAlbumFlight();
+    const page = album.getBoundingClientRect();
+    const spot = sticker.getBoundingClientRect();
+    const source = ship.getBoundingClientRect();
+    const startX = Math.max(-95, Math.min(95, source.left + source.width / 2 - spot.left - spot.width / 2));
+    const startY = Math.max(24, Math.min(84, source.top - spot.top));
+    const flyer = document.createElement('span');
+    flyer.className = 'album-sticker flying';
+    flyer.setAttribute('aria-hidden', 'true');
+    flyer.textContent = '★';
+    flyer.style.left = spot.left - page.left - album.clientLeft + 'px';
+    flyer.style.top = spot.top - page.top - album.clientTop + 'px';
+    album.append(flyer);
+    const motion = flyer.animate([
+      { transform: 'translate(' + startX + 'px,' + startY + 'px) scale(.55) rotate(-28deg)', opacity: 0 },
+      { offset: .23, opacity: 1 },
+      { offset: .65, transform: 'translate(' + startX * .25 + 'px,-16px) scale(1.18) rotate(12deg)', opacity: 1 },
+      { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 }
+    ], { duration: 780, easing: 'cubic-bezier(.22,.63,.35,1)', fill: 'both' });
+    albumFlight = { id: lesson.id, flyer, motion };
+    renderStarAlbum();
+    motion.onfinish = () => {
+      if (albumFlight?.motion !== motion) return;
+      clearAlbumFlight();
+      animate(sticker, 'landed');
+    };
+  }
+
+  function render() {
+    renderEquipmentBackdrop();
+    renderStats();
+    renderManifest();
+    renderCartons();
+    renderTray();
+    boards.slice(0, mode === 'double' ? 2 : 1).forEach(renderBoard);
+    newlyPlaced = null;
+    renderDispatchControls();
+    if (mode === 'double') renderPackingLists();
+    get('rotate').disabled = phase !== 'playing' || !selected || product(selected).width === product(selected).height;
+    get('return-piece').disabled = phase !== 'playing' || selected?.source.x == null;
+    get('restart-button').hidden = phase !== 'playing';
+    pauseButton.hidden = phase !== 'playing' || mode === 'school';
+    const waiting = renderWorkStage();
+    renderTimePresets();
+    renderSchool();
+    const startLabel = { daily: 'Start challenge', gift: 'Start gift orders', double: 'Start double dispatch',
+      returns: 'Start returns desk', builder: 'Start carton builder', school: 'Start lesson' };
+    ship.hidden = (mode === 'double' || waiting) && phase === 'playing';
+    ship.textContent = phase === 'ready' ? (startLabel[mode] || 'Start shift') :
+      phase === 'ended' ? 'Play again' : returnCase ? 'Ship replacement →' : 'Ship order →';
+    if (mode === 'school' && phase === 'playing') ship.textContent = 'Check packing';
+    if (phase === 'school-complete') {
+      ship.textContent = lessonIndex + 1 < schoolLessons.length ? 'Next lesson' : 'First lesson';
+    }
+  }
+
+  function selectPiece(piece) {
+    selected = { kind: piece.kind, source: piece, turned: piece.turned };
+    sound('select');
+    const request = giftRequests.find(request => request.kind === piece.kind);
+    announce(product(piece).name + ' selected. ' + (request ? giftRequestText(request) : 'Choose its top-left cell.'));
+    render();
+  }
+
+  function place(index, board = activeBoard, origin = null) {
+    activateBoard(board);
+    const { x, y } = coordinates(index, board);
+    if (!canFit(selected, x, y, board)) {
+      const { width, height } = footprint(selected);
+      const outside = x + width > carton(board).width || y + height > carton(board).height;
+      board.hoverCell = index;
+      renderPreview(board);
+      animate(board.guide, 'rejected');
+      announce(outside ? 'That does not fit inside the carton. Try another space or rotate it.' :
+        'That space overlaps another item. Try a free space.', true, false);
+      return;
+    }
+    const { source, turned } = selected;
+    Object.assign(source, { board, x, y, turned });
+    selected = null;
+    newlyPlaced = { piece: source, origin };
+    sound(product(source).supply ? 'pad' : 'pack');
+    const request = giftRequests.find(request => request.kind === source.kind);
+    const reminder = request && !giftRequestMet(request) ? ' ' + giftRequestText(request) : '';
+    announce(product(source).name + ' packed' + (mode === 'double' ? ' in carton ' + board.label : '') + '.' + reminder);
+    render();
+  }
+
+  function rotatePiece() {
+    if (get('rotate').disabled) return;
+    selected.turned = !selected.turned;
+    sound('rotate');
+    const { width, height } = footprint(selected);
+    announce(product(selected).name + ' rotated to ' + width + ' × ' + height + '.');
+    render();
+    const cue = drag?.target?.board?.rotation || activeBoard.rotation;
+    cue.querySelector('span').textContent = width + ' × ' + height;
+    animate(cue, 'active');
+    updateGhost();
+  }
+
+  function emptyCarton() {
+    for (const piece of pieces.filter(item => item.board === activeBoard)) {
+      Object.assign(piece, { board: null, x: null, y: null, turned: false });
+    }
+    selected = null;
+  }
+
+  function begin() {
+    if (isCustomTimer() && customTimeFromFields() === null) return;
+    clearShipmentMotion();
+    clearAlbumFlight();
+    phase = 'playing';
+    lifetimeOrders = Math.max(lifetimeOrders, savedOrderCount());
+    recentUnlocks = [];
+    recentBadges = [];
+    if (mode === 'daily') setDailyDate();
+    dailyResult = null;
+    orderIndex = 0;
+    score = 0;
+    dividerPoints = 0;
+    builderFitPoints = 0;
+    builderSeconds = 0;
+    remaining = startingTime();
+    deadline = Date.now() + remaining * 1000;
+    get('mode-control').hidden = mode !== 'school';
+    unlockAudio();
+    beat = 0;
+    syncMusic();
+    sound('start');
+    loadOrder();
+    animate(box, 'unpack');
+    if (returnCase) {
+      announce('Check the first returned parcel against its original order.');
+      inspectionAnswers[0].input.focus();
+    } else if (builderSheet) {
+      announce('Fold the edges to size the carton, then fold up the walls.');
+      get('fold-width').focus();
+    } else if (mode === 'school') {
+      announce('Pack every item on the list, then check your work.');
+      tray.querySelector('button').focus();
+    } else {
+      announce((mode === 'daily' ? 'Challenge' : 'Shift') + ' started. Select a product from the packing supplies.');
+      tray.querySelector('button').focus();
+    }
+    clearInterval(interval);
+    if (mode !== 'school') interval = setInterval(tick, 150);
+  }
+
+  function tick() {
+    if (phase !== 'playing' || mode === 'school') return;
+    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    if (seconds !== remaining) {
+      remaining = seconds;
+      renderStats();
+      if (remaining > 0 && remaining <= 5) sound('warn');
+    }
+    if (remaining === 0) finish(false);
+  }
+
+  function pauseTimedShift() {
+    if (phase !== 'playing' || mode === 'school') return;
+    const timeLeft = deadline - Date.now();
+    if (timeLeft <= 0) {
+      tick();
+      return;
+    }
+    pausedShift = { timeLeft, startedAt: performance.now() };
+    phase = 'paused';
+    remaining = Math.ceil(timeLeft / 1000);
+    clearInterval(interval);
+    cancelDrag();
+    previewDrop(null);
+    syncMusic();
+    renderStats();
+    get('paused-clock').textContent = formatTime(remaining);
+    pauseDialog.showModal();
+  }
+
+  function resumeTimedShift() {
+    if (phase !== 'paused' || !pausedShift) return;
+    deadline = Date.now() + pausedShift.timeLeft;
+    orderReceivedAt += performance.now() - pausedShift.startedAt;
+    pausedShift = null;
+    phase = 'playing';
+    renderStats();
+    syncMusic();
+    interval = setInterval(tick, 150);
+  }
+
+  function calculateDailyScore() {
+    const { name, width, height, cost } = carton();
+    const free = Array.from({ length: width * height }, (_, index) => {
+      const { x, y } = coordinates(index);
+      const piece = pieceAt(x, y);
+      return !piece || piece.kind === 'pad';
+    });
+    const unused = free.filter(Boolean).length;
+    const isolated = free.filter((available, index) => {
+      if (!available) return false;
+      const { x, y } = coordinates(index);
+      return !(x > 0 && free[index - 1]) && !(x < width - 1 && free[index + 1])
+        && !(y > 0 && free[index - width]) && !(y < height - 1 && free[index + width]);
+    }).length;
+    return [
+      { label: 'Carton choice', detail: name + ' carton', points: 100 - 2 * cost },
+      { label: 'Time', detail: remaining + ' seconds left', points: remaining },
+      { label: 'Space efficiency', detail: unused + ' non-product cells, ' + isolated + ' isolated',
+        points: Math.max(0, 100 - 3 * unused - 4 * isolated) }
+    ];
+  }
+
+  function completeSchoolLesson() {
+    const lesson = schoolLessons[lessonIndex];
+    const { width, height } = carton();
+    const star = width * height === lesson.starArea;
+    const key = schoolStarKey + lesson.id;
+    const newStar = star && !schoolStars.has(lesson.id) && readSetting(key) !== 'earned';
+    if (star) {
+      schoolStars.add(lesson.id);
+      if (newStar) saveSetting(key, 'earned');
+    }
+    phase = 'school-complete';
+    selected = null;
+    cancelDrag();
+    syncMusic();
+    sound('finish');
+    render();
+    if (newStar) flyStarToAlbum(lesson);
+    announce(newStar ? '★ Star earned! Look for it in your Star Album.' :
+      star ? 'You used the smallest carton again. This star is already in your album.' :
+        'Lesson complete. Try a carton with fewer cells to earn a star.');
+    ship.focus();
+  }
+
+  function clearShipmentMotion() {
+    shippingMotion?.remove();
+    shippingMotion = null;
+  }
+
+  function showShipment(shipment, destination, overlay = true) {
+    clearShipmentMotion();
+    const scene = get('seal-motion-template').content.firstElementChild.cloneNode(true);
+    scene.querySelector('.seal-flight').append(equipmentIcons.content.cloneNode(true));
+    scene.classList.toggle('overlay', overlay);
+    if (shipment.perfectFit) {
+      scene.classList.add('perfect-fit');
+      scene.querySelector('.seal-receipt strong').textContent = 'PERFECT FIT ★';
+    }
+    scene.querySelector('.seal-label').textContent = shipment.label;
+    scene.querySelector('.seal-receipt span').textContent = shipment.label + ' · +' + shipment.points + ' pts';
+    destination.append(scene);
+    shippingMotion = scene;
+    if (overlay) {
+      setTimeout(() => {
+        if (shippingMotion === scene) clearShipmentMotion();
+      }, reducedMotion.matches ? 900 : 2280);
+    }
+  }
+
+  function shipOrder(board = activeBoard) {
+    const elapsedMs = performance.now() - orderReceivedAt;
+    tick();
+    if (phase !== 'playing' || board.shipped) return;
+    if (returnCase && !inspectionPassed) return announce('Complete the parcel inspection before packing.', true);
+    if (builderSheet && !builderSheet.sealed) return announce('Fold up the carton walls before shipping.', true);
+    activateBoard(board);
+    const packed = pieces.filter(piece => piece.board === board);
+    const double = mode === 'double';
+    if (double) {
+      const goods = packed.filter(piece => !product(piece).supply);
+      const count = (items, kind) => items.filter(item => item === kind).length;
+      const packedKinds = goods.map(piece => piece.kind);
+      const extra = packedKinds.find(kind => count(packedKinds, kind) > count(board.items, kind));
+      if (extra) return announce('Remove the extra ' + products[extra].name.toLowerCase() + ' from carton ' + board.label + '.', true);
+      const missing = board.items.find(kind => count(packedKinds, kind) < count(board.items, kind));
+      if (missing) return announce('Carton ' + board.label + ' still needs the ' + products[missing].name.toLowerCase() + '.', true);
+    } else {
+      const missing = pieces.find(piece => !product(piece).supply && piece.x === null);
+      if (missing) return announce('Pack the ' + product(missing).name.toLowerCase() +
+        (mode === 'school' ? ' before checking your work.' : ' before shipping.'), true);
+    }
+    const unprotected = packed.find(piece => product(piece).fragile && !hasProtection(piece));
+    if (unprotected) {
+      const protection = mode === 'school' ? 'the reusable divider' :
+        returnCase ? 'recovered protection' : canUseUpgrade('divider') ? 'padding or the reusable divider' : 'padding';
+      return announce('Place ' + protection + ' against an edge of the ' + product(unprotected).name.toLowerCase() + '.', true);
+    }
+    const pendingGiftRequest = giftRequests.find(request => !giftRequestMet(request));
+    if (pendingGiftRequest) return announce(giftRequestText(pendingGiftRequest), true);
+    if (mode === 'school') {
+      completeSchoolLesson();
+      return;
+    }
+    const label = double ? (board.label === 'A' ? 'ZY-101' : 'ZY-102') :
+      returnCase ? returnCase.title.split(' ').pop() : 'ZY-' + String(orderIndex + 1).padStart(3, '0');
+    const perfectFit = isPerfectFit();
+    recordShipment();
+    awardShipmentBadges(elapsedMs, perfectFit);
+    const fitMessage = perfectFit && !recentBadges.some(badge => badge.id === 'fit') ? ' Perfect fit.' : '';
+    if (mode === 'daily') {
+      dailyResult = calculateDailyScore();
+      score = dailyResult.reduce((total, row) => total + row.points, 0);
+      orderIndex = 1;
+      finish(true, { label, points: score, perfectFit });
+      return;
+    }
+    const divider = packed.find(piece => piece.kind === 'divider');
+    const dividerBonus = packed.some(piece => product(piece).fragile && sharesEdge(piece, divider)) ? 5 : 0;
+    dividerPoints += dividerBonus;
+    const fitBonus = builderSheet ? Math.max(0, 100 - 4 * builderSpace().unused) : 0;
+    builderFitPoints += fitBonus;
+    const earned = 100 - carton().cost + dividerBonus + fitBonus;
+    const shipment = { label, points: earned, perfectFit };
+    score += earned;
+    orderIndex += 1;
+    if (double) board.shipped = true;
+    if (double ? boards.every(item => item.shipped) : mode !== 'rush' && orderIndex === shiftOrders().length) {
+      score += remaining;
+      finish(true, shipment);
+      return;
+    }
+    if (double) {
+      selected = null;
+      const next = boards.find(item => !item.shipped);
+      activateBoard(next);
+      if (next.items.some(kind => products[kind].fragile) && canUseUpgrade('divider') &&
+          !pieces.some(piece => piece.kind === 'divider' && (piece.x === null || piece.board === next))) {
+        pieces.push({ kind: 'divider', index: pieces.length, board: null, x: null, y: null, turned: false });
+      }
+      sound('ship');
+      render();
+      showShipment(shipment, board.element.parentElement);
+      announce('Carton ' + board.label + ' shipped. +' + earned + ' points.' + fitMessage + unlockedMessage() + newBadgeMessage());
+      (tray.querySelector('button') || next.card.querySelector('.dispatch-ship')).focus();
+      return;
+    }
+    let bonus = 0;
+    if (mode === 'rush') {
+      const now = Date.now();
+      deadline = Math.min(now + rushTimerCap() * 1000, deadline + rushBonus * 1000);
+      const updated = Math.ceil((deadline - now) / 1000);
+      bonus = Math.max(0, updated - remaining);
+      remaining = updated;
+    }
+    sound('ship');
+    loadOrder();
+    if (builderSheet) {
+      showShipment(shipment, get('builder-workbench'));
+      announce('Order shipped. +' + earned + ' points, including ' + fitBonus + ' fit points.' +
+        fitMessage + unlockedMessage() + newBadgeMessage() + ' A fresh sheet is ready.');
+      get('fold-width').focus();
+      return;
+    }
+    if (returnCase) {
+      showShipment(shipment, get('returns-inspection'));
+      announce('Replacement shipped. +' + earned + ' points.' + fitMessage + unlockedMessage() + newBadgeMessage() + ' Inspect the next parcel.');
+      inspectionAnswers[0].input.focus();
+      return;
+    }
+    animate(box, 'unpack');
+    showShipment(shipment, get('bench'));
+    announce('Order shipped. +' + earned + ' points.' + (dividerBonus ? ' Includes a 5-point divider bonus.' : '') +
+      (bonus ? ' +' + bonus + ' seconds.' : '') + fitMessage + unlockedMessage() + newBadgeMessage() + ' Next order ready.');
+    tray.querySelector('button').focus();
+  }
+
+  function finish(completed, shipment) {
+    clearShipmentMotion();
+    phase = 'ended';
+    clearInterval(interval);
+    syncMusic();
+    sound(completed ? 'finish' : 'timeout');
+    cancelDrag();
+    selected = null;
+    const newBest = score > bestScores[mode];
+    if (newBest) {
+      bestScores[mode] = score;
+      saveSetting(runBestKey(), String(score));
+    }
+    get('mode-control').hidden = false;
+    render();
+    const completedTitle = { daily: 'Daily order shipped!', gift: 'All gift orders shipped!', double: 'Both cartons shipped!',
+      returns: 'All replacements shipped!', builder: 'All custom cartons shipped!' };
+    const timeoutTitle = { daily: 'Daily challenge ended', rush: 'Rush ended', gift: 'Gift Orders ended',
+      double: 'Double Order Dispatch ended', returns: 'Returns Desk ended', builder: 'Carton Builder ended' };
+    get('summary-title').textContent = completed ? (completedTitle[mode] || 'All orders shipped!') :
+      (timeoutTitle[mode] || 'Shift ended');
+    get('summary-score').textContent = 'Orders shipped: ' + orderIndex + orderTotal() + ' · Score: ' + score;
+    get('summary-detail').textContent = [
+      mode === 'daily' ? dailyDate + ' UTC. Daily best: ' + bestScores.daily + '.' :
+        completed ? 'Time bonus: +' + remaining + ' points.' : 'Time ran out.',
+      dividerPoints ? 'Reusable divider bonus: +' + dividerPoints + ' points.' : '',
+      builderSheet ? 'Carton fit: +' + builderFitPoints + ' points. Folding time: ' + builderSeconds + ' seconds.' : '',
+      usesTimePresets() && timePreset !== standardTimer ?
+        timePreset.label + ' timer' + (isCustomTimer() ? ' · ' + formatTime(customTime) : '') + '.' : '',
+      newBest ? 'New personal best!' : ''
+    ].filter(Boolean).join(' ');
+    const summaryUpgrades = get('summary-upgrades');
+    summaryUpgrades.hidden = !completed || recentUnlocks.length === 0;
+    summaryUpgrades.textContent = summaryUpgrades.hidden ? '' : unlockedMessage().trim();
+    const summaryBadges = get('summary-badges');
+    summaryBadges.hidden = !completed || recentBadges.length === 0;
+    summaryBadges.textContent = summaryBadges.hidden ? '' : newBadgeMessage().trim();
+    const breakdown = get('daily-breakdown');
+    breakdown.hidden = !dailyResult;
+    breakdown.replaceChildren(...(dailyResult || []).map(({ label, detail, points }) => {
+      const row = document.createElement('div');
+      row.innerHTML = '<dt>' + label + '<small>' + detail + '</small></dt><dd>' + points + ' pts</dd>';
+      return row;
+    }));
+    announce(completed ? (shipment?.perfectFit ? 'Perfect fit. All orders shipped.' : 'All orders shipped.') : 'Time is up.');
+    if (help.open) help.close();
+    if (themes.open) themes.close();
+    if (upgradesDialog.open) upgradesDialog.close();
+    if (badgesDialog.open) badgesDialog.close();
+    if (restartDialog.open) restartDialog.close('cancel');
+    summary.returnValue = '';
+    summary.showModal();
+    if (shipment) showShipment(shipment, get('summary-motion'), false);
+  }
+
+  cartons.forEach(({ name, width, height, cost, schoolOnly }, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'carton';
+    button.classList.toggle('school-size', Boolean(schoolOnly));
+    button.innerHTML = '<strong>' + name + '</strong><span class="size">' + width + '×' + height +
+      '</span><span class="fee">' + cost + ' pts</span>';
+    button.addEventListener('click', () => {
+      if (button.disabled || index === activeBoard.cartonIndex) return;
+      const unpacked = pieces.some(piece => piece.board === activeBoard);
+      if (unpacked) emptyCarton();
+      activeBoard.cartonIndex = index;
+      buildBoard();
+      render();
+      sound('carton');
+      animate(activeBoard.element, 'unpack');
+      announce(name + ' carton selected.' + (unpacked ? ' Products returned to the supplies.' : ''));
+    });
+    cartonButtons.append(button);
+  });
+
+  tray.addEventListener('click', event => {
+    const button = event.target.closest('[data-piece]');
+    if (!button || performance.now() < suppressClickUntil) return;
+    selectPiece(pieces[Number(button.dataset.piece)]);
+    if (event.detail === 0) activeBoard.cells[activeBoard.cursor].focus();
+  });
+
+  for (const board of boards) {
+    board.card.querySelector('.dispatch-select').addEventListener('click', () => activateBoard(board));
+    board.card.querySelector('.dispatch-ship').addEventListener('click', () => shipOrder(board));
+    board.element.addEventListener('click', event => {
+      const cell = event.target.closest('[data-cell]');
+      if (!cell || phase !== 'playing' || board.shipped || performance.now() < suppressClickUntil) return;
+      activateBoard(board);
+      const index = Number(cell.dataset.cell);
+      board.cursor = index;
+      board.hoverCell = index;
+      if (selected) {
+        place(index, board);
+      } else {
+        const { x, y } = coordinates(index, board);
+        const piece = pieceAt(x, y, board);
+        if (piece) selectPiece(piece);
+      }
+    });
+    board.element.addEventListener('focusin', event => {
+      if (!event.target.matches('[data-cell]')) return;
+      activateBoard(board);
+      board.cells[board.cursor].tabIndex = -1;
+      board.cursor = Number(event.target.dataset.cell);
+      board.cells[board.cursor].tabIndex = 0;
+      board.hoverCell = board.cursor;
+      renderPreview(board);
+    });
+    board.element.addEventListener('focusout', event => {
+      if (board.element.contains(event.relatedTarget)) return;
+      board.hoverCell = null;
+      renderPreview(board);
+    });
+    board.element.addEventListener('keydown', event => {
+      const { x, y } = coordinates(board.cursor, board);
+      const { width, height } = carton(board);
+      const moves = {
+        ArrowLeft: x > 0 ? -1 : 0,
+        ArrowRight: x < width - 1 ? 1 : 0,
+        ArrowUp: y > 0 ? -width : 0,
+        ArrowDown: y < height - 1 ? width : 0
+      };
+      if (!Object.hasOwn(moves, event.key)) return;
+      event.preventDefault();
+      board.cells[board.cursor + moves[event.key]].focus();
+    });
+    board.element.addEventListener('pointerover', event => {
+      const cell = event.target.closest('[data-cell]');
+      if (!cell || drag) return;
+      board.hoverCell = Number(cell.dataset.cell);
+      renderPreview(board);
+    });
+    board.element.addEventListener('pointerleave', () => {
+      if (drag) return;
+      board.hoverCell = null;
+      renderPreview(board);
+    });
+    board.element.addEventListener('pointerdown', event => startDrag(event, board));
+  }
+
+  function startDrag(event, board = activeBoard) {
+    if (phase !== 'playing' || board.shipped || drag || !event.isPrimary || event.button !== 0) return;
+    const supply = event.target.closest('[data-piece]');
+    const cell = event.target.closest('[data-cell]');
+    let source;
+    if (supply) source = pieces[Number(supply.dataset.piece)];
+    if (cell) {
+      const { x, y } = coordinates(Number(cell.dataset.cell), board);
+      source = pieceAt(x, y, board);
+    }
+    if (!source) return;
+    drag = { id: event.pointerId, source, x: event.clientX, y: event.clientY, ghost: null };
+  }
+
+  function updateGhost() {
+    if (!drag?.ghost || !selected) return;
+    const { width, height } = footprint(selected);
+    const board = drag.target?.board || activeBoard;
+    const unit = board.cells[0].getBoundingClientRect().width;
+    drag.ghost.style.width = width * unit + 'px';
+    drag.ghost.style.height = height * unit + 'px';
+    drag.ghost.style.left = drag.x + 9 + 'px';
+    drag.ghost.style.top = drag.y + 9 + 'px';
+  }
+
+  function dragTarget(event) {
+    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cell]');
+    if (!cell) return null;
+    const board = boards.find(board => board.element === cell.parentElement);
+    return board && !board.shipped ? { board, index: Number(cell.dataset.cell) } : null;
+  }
+
+  function previewDrop(target) {
+    boards.forEach(board => {
+      board.hoverCell = target?.board === board ? target.index : null;
+      renderPreview(board);
+    });
+  }
+
+  function moveDrag(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag.ghost) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      const previous = selected;
+      selectPiece(drag.source);
+      if (previous?.source === drag.source) selected.turned = previous.turned;
+      drag.ghost = document.createElement('div');
+      drag.ghost.className = 'ghost piece placed ' + drag.source.kind;
+      drag.ghost.textContent = product(drag.source).name;
+      drag.ghost.setAttribute('aria-hidden', 'true');
+      document.body.append(drag.ghost);
+      render();
+    }
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    drag.target = dragTarget(event);
+    updateGhost();
+    previewDrop(drag.target);
+  }
+
+  function cancelDrag() {
+    drag?.ghost?.remove();
+    drag = null;
+  }
+
+  tray.addEventListener('pointerdown', startDrag);
+  window.addEventListener('pointermove', moveDrag);
+  window.addEventListener('pointerup', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const moved = Boolean(drag.ghost);
+    const target = moved ? dragTarget(event) : null;
+    const origin = drag.ghost?.getBoundingClientRect();
+    cancelDrag();
+    if (!moved) return;
+    suppressClickUntil = performance.now() + 100;
+    if (target) {
+      target.board.cursor = target.index;
+      place(target.index, target.board, origin);
+    } else {
+      previewDrop(null);
+    }
+  });
+  window.addEventListener('pointercancel', event => {
+    if (drag?.id !== event.pointerId) return;
+    cancelDrag();
+    previewDrop(null);
+  });
+
+  get('rotate').addEventListener('click', rotatePiece);
+  get('return-piece').addEventListener('click', () => {
+    const { source } = selected;
+    Object.assign(source, { board: null, x: null, y: null, turned: false });
+    selected = null;
+    sound('clear');
+    announce(product(source).name + ' returned to the supplies.');
+    render();
+    tray.querySelector('[data-kind="' + source.kind + '"]').focus();
+  });
+  get('clear').addEventListener('click', () => {
+    emptyCarton();
+    sound('clear');
+    announce('Carton cleared. All products are back in the supplies.');
+    render();
+    tray.querySelector('button').focus();
+  });
+  ship.addEventListener('click', () => {
+    if (phase === 'playing') {
+      shipOrder();
+      return;
+    }
+    if (phase === 'school-complete') lessonIndex = (lessonIndex + 1) % schoolLessons.length;
+    begin();
+  });
+  for (const [index, lesson] of schoolLessons.entries()) lessonPicker.append(new Option(lesson.title, index));
+  lessonPicker.addEventListener('change', () => {
+    lessonIndex = Number(lessonPicker.value);
+    if (phase === 'ready') resetPreview();
+    else begin();
+  });
+  get('retry-lesson').addEventListener('click', begin);
+  get('confirm-inspection').addEventListener('click', checkInspection);
+  pauseButton.addEventListener('click', pauseTimedShift);
+  pauseDialog.addEventListener('close', resumeTimedShift);
+  get('fold-width').addEventListener('click', () => foldSheet('width'));
+  get('fold-height').addEventListener('click', () => foldSheet('height'));
+  get('seal-folds').addEventListener('click', sealBuilder);
+  get('undo-fold').addEventListener('click', () => {
+    tick();
+    if (phase !== 'playing' || !builderSheet || builderSheet.sealed || !builderSheet.history.length) return;
+    const axis = builderSheet.history.pop();
+    builderSheet[axis]++;
+    render();
+    sound('clear');
+    announce('Edge unfolded. Folding time spent this shift: ' + builderSeconds + ' seconds.');
+    if (get('undo-fold').disabled) get('fold-' + axis).focus();
+  });
+  get('refold-carton').addEventListener('click', () => {
+    tick();
+    if (phase !== 'playing' || !builderSheet?.sealed) return;
+    const unpacked = pieces.some(piece => piece.board === activeBoard);
+    emptyCarton();
+    builderSheet.sealed = false;
+    render();
+    announce(unpacked ? 'Items returned to the tray. Adjust the sheet, then fold up the walls again.' :
+      'Adjust the sheet, then fold up the walls again.');
+    (get('fold-width').disabled ? get('undo-fold') : get('fold-width')).focus();
+  });
+  get('help-button').addEventListener('click', () => help.showModal());
+  get('upgrades-button').addEventListener('click', () => {
+    renderWarehouseUpgrades();
+    upgradesDialog.showModal();
+  });
+  get('badges-button').addEventListener('click', () => {
+    renderBadges();
+    badgesDialog.showModal();
+  });
+  get('theme-button').addEventListener('click', () => {
+    themes.showModal();
+    themes.querySelector('input:checked').focus();
+  });
+  themes.querySelector('.theme-options').addEventListener('change', event => {
+    const theme = event.target.value;
+    document.documentElement.dataset.theme = theme;
+    saveSetting(themeKey, theme);
+  });
+  motionToggle.addEventListener('change', () => {
+    applyBackgroundMotion(motionToggle.checked);
+    saveSetting(motionKey, motionToggle.checked ? 'on' : 'off');
+  });
+  reducedMotion.addEventListener('change', restoreBackgroundMotion);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) clearAlbumFlight();
+  });
+  get('restart-button').addEventListener('click', () => {
+    restartDialog.returnValue = '';
+    get('restart-description').textContent = mode === 'school' ? 'Start the current lesson again.' :
+      'Your current order, timer, and run score will reset.';
+    restartDialog.showModal();
+  });
+  restartDialog.addEventListener('close', () => {
+    if (restartDialog.returnValue === 'restart' && phase === 'playing') begin();
+  });
+  get('music-toggle').addEventListener('click', () => {
+    musicEnabled = !musicEnabled;
+    if (musicEnabled) unlockAudio();
+    saveSetting(musicKey, musicEnabled ? 'on' : 'off');
+    renderAudioSettings();
+    syncMusic();
+  });
+  get('effects-toggle').addEventListener('click', () => {
+    effectsEnabled = !effectsEnabled;
+    if (effectsEnabled) unlockAudio();
+    if (audio) effectsVolume.gain.setTargetAtTime(effectsEnabled ? .72 : 0, audio.currentTime, .012);
+    if (effectsEnabled) sound('select');
+    saveSetting(effectsKey, effectsEnabled ? 'on' : 'off');
+    renderAudioSettings();
+  });
+  document.addEventListener('visibilitychange', () => {
+    tick();
+    syncMusic();
+    if (!document.hidden) refreshDailyPreview();
+  });
+  window.addEventListener('focus', refreshDailyPreview);
+  modePicker.addEventListener('change', () => {
+    mode = modePicker.value;
+    restoreCustomFields();
+    resetPreview();
+  });
+  for (const preset of timePresets) timePicker.append(new Option(preset.label, preset.id));
+  timePicker.addEventListener('change', () => {
+    if (phase === 'playing' || !usesTimePresets()) return;
+    const preset = timePresets.find(option => option.id === timePicker.value);
+    if (!preset || preset === timePreset) return;
+    timePreset = preset;
+    saveSetting(timePresetKey, preset.id);
+    restoreCustomFields();
+    resetPreview();
+  });
+  for (const field of [customMinutesField, customSecondsField]) {
+    field.addEventListener('input', () => {
+      if (phase === 'playing' || !isCustomTimer()) return;
+      const duration = customTimeFromFields();
+      if (duration === null || duration === customTime) {
+        renderTimePresets();
+        return;
+      }
+      customTime = duration;
+      saveSetting(customTimeKey, String(duration));
+      resetPreview();
+    });
+  }
+  summary.addEventListener('close', () => {
+    if (summary.returnValue === 'replay') begin();
+    else {
+      clearShipmentMotion();
+      ship.focus();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (phase !== 'playing' || help.open || themes.open || upgradesDialog.open || badgesDialog.open || summary.open || restartDialog.open ||
+      event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key.toLowerCase() === 'p' && !event.repeat && !event.target.closest?.('input, select, textarea, [contenteditable]')) {
+      pauseTimedShift();
+    }
+    if (event.key.toLowerCase() === 'r' && !event.repeat) rotatePiece();
+    if (event.key === 'Escape' && selected) {
+      cancelDrag();
+      selected = null;
+      announce('Selection cleared.');
+      render();
+    }
+  });
+
+  function resetPreview() {
+    clearShipmentMotion();
+    clearAlbumFlight();
+    phase = 'ready';
+    syncMusic();
+    orderIndex = 0;
+    score = 0;
+    dividerPoints = 0;
+    recentUnlocks = [];
+    recentBadges = [];
+    if (mode === 'daily') setDailyDate();
+    else if (usesTimePresets()) bestScores[mode] = Number(readSetting(runBestKey())) || 0;
+    dailyResult = null;
+    remaining = startingTime();
+    loadOrder();
+    const preview = {
+      daily: 'Pack today’s order in 90 seconds. Replay to improve your daily best.',
+      rush: 'Start with ' + remaining + ' seconds. Shipping an order adds time and brings in the next one.',
+      gift: 'You have ' + remaining + ' seconds. Pack three orders and complete each customer’s requests.',
+      double: 'You have ' + remaining + ' seconds to ship both labeled cartons from the shared tray.',
+      returns: 'You have ' + remaining + ' seconds to inspect and repack three returns.',
+      builder: 'You have ' + remaining + ' seconds to build and ship three custom cartons.',
+      school: 'Choose a lesson and practice at your own pace. Use the smallest carton that fits to earn a star.',
+      classic: 'You have ' + remaining + ' seconds to ship three orders. Start when ready.'
+    };
+    announce(preview[mode]);
+  }
+
+  function refreshDailyPreview() {
+    if (mode === 'daily' && phase === 'ready' && utcDay() !== dailyDate) resetPreview();
+  }
+
+  restoreTheme();
+  equipmentBackdrop.append(equipmentIcons.content.cloneNode(true));
+  restoreBackgroundMotion();
+  renderAudioSettings();
+  restoreCustomFields();
+  if (allUpgradesUnlocked()) earnBadge('warehouse');
+  resetPreview();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+[
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "currentMap": "warehouse",
+    "renderMode": "auto",
+    "width": 944,
+    "height": 564,
+    "fps": 45.5,
+    "p95ms": 33.4,
+    "heapMiB": 12
+  },
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "currentMap": "cross-dock",
+    "renderMode": "auto",
+    "width": 811,
+    "height": 485,
+    "fps": 38.6,
+    "p95ms": 33.4,
+    "heapMiB": 27
+  },
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "currentMap": "power-annex",
+    "renderMode": "auto",
+    "width": 944,
+    "height": 564,
+    "fps": 51.1,
+    "p95ms": 33.4,
+    "heapMiB": 22
+  },
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "currentMap": "mezzanine",
+    "renderMode": "auto",
+    "width": 660,
+    "height": 394,
+    "fps": 44.7,
+    "p95ms": 33.4,
+    "heapMiB": 31
+  },
+  {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "currentMap": "warehouse",
+    "renderMode": "auto",
+    "width": 702,
+    "height": 613,
+    "fps": 60,
+    "p95ms": 16.7,
+    "heapMiB": 14
+  },
+  {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "currentMap": "cross-dock",
+    "renderMode": "auto",
+    "width": 702,
+    "height": 613,
+    "fps": 47,
+    "p95ms": 33.4,
+    "heapMiB": 26
+  },
+  {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "currentMap": "power-annex",
+    "renderMode": "auto",
+    "width": 702,
+    "height": 613,
+    "fps": 56.7,
+    "p95ms": 33.3,
+    "heapMiB": 14
+  },
+  {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "currentMap": "mezzanine",
+    "renderMode": "auto",
+    "width": 491,
+    "height": 429,
+    "fps": 52,
+    "p95ms": 33.3,
+    "heapMiB": 43
+  }
+]

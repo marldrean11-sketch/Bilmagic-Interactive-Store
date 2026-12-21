@@ -1,0 +1,52 @@
+# Dependencies, environments and tooling
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.cache/
+.vercel/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+coverage/
+test-results/
+playwright-report/
+
+# Local configuration, credentials and player backups
+.env
+.env.*
+*.env
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+*api-key*
+*api_key*
+*.token
+*save*.json
+
+# Local release archives, instructions and generated review material
+/*.zip
+/BILMAGIC-Hermes-Living-3D/
+/BILMAGIC-HERMES-HANDOFF.md
+/BILMAGIC-3D-REPORT.md
+/verification/*.png
+/verification/*.jpg
+/verification/*.mp4
+/verification/living-3d/*
+!/verification/living-3d/optimized.json
+!/verification/living-3d/sustained.json
+!/verification/living-3d/views.jpg
+!/verification/living-3d/play.jpg
+
+# Other projects sharing this workspace
+/Flash Sale Frenzy - Game Project.pptx
+/flash-sale-frenzy.html
+/Zhiyuan Trick-Shot Challenge - Adventure.html
