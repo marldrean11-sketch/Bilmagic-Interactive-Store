@@ -40,6 +40,9 @@ secrets*.json
 /verification/*.png
 /verification/*.jpg
 /verification/*.mp4
+# Private reference art and generated deployment output, not game assets
+/verification/visual-215/concept.webp
+/checkpoint-site/
 /verification/living-3d/*
 !/verification/living-3d/optimized.json
 !/verification/living-3d/sustained.json

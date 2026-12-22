@@ -69,9 +69,12 @@ test('menu presentation, manual selection and reduced motion',()=>{
 });
 test('adapter chooses scores based on the real clock and suppresses music in Cue Lab',()=>{
   const state={window:{},audioSettings:{},active:false,training:false,dogFetch:null,outage:false,
+    player:{x:0,z:0,yaw:0},dockStation:{x:3,z:4},contract:null,
     currentMap:'warehouse',remaining:31,careerRun:()=>true,menuOpen:()=>false,poolDialog:{open:false},updateAudioButtons(){}};
   vm.runInNewContext('const shiftMusic='+html.split('const shiftMusic=')[1].split('};')[0]+'};window.bmGameAudio='+html.split('window.bmGameAudio=')[1].split('\n};')[0]+'\n};',state);
   const mood=()=>state.window.bmGameAudio.state().score?.name;
+  assert.equal(state.window.bmGameAudio.state().dockPan,.6);
+  assert.equal(state.window.bmGameAudio.state().distance,5);
   assert.equal(mood(),'After Hours');state.active=true;assert.equal(mood(),'Night Dispatch');
   state.remaining=30;assert.equal(mood(),'Last Call');state.training=true;assert.equal(mood(),'First Parcel');
   state.poolDialog.open=true;assert.equal(mood(),undefined);

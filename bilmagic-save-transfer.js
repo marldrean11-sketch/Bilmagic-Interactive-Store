@@ -34,7 +34,11 @@
   const maxBackupSize = 8 * 1024 * 1024;
   const fragment = "#bilmagic-save=";
   const classic = "bill-magic-pack-and-ship-";
+  // Keep the v1 backup envelope. Extension records fill absent slots only;
+  // never replace a different device's existing locker, companions or XP.
+  const editionKeys = new Set(['bilmagic-locker-v2','bilmagic-graphics-v2','bilmagic-career-v2','bilmagic-companions-v2']);
   const settings = new Set([
+    ...editionKeys,
     "bill-magic-audio-v1", "bill-magic-map-v1", "bill-magic-render-mode-v1",
     "bill-magic-fps-limit-v1", "bill-magic-fullscreen-fps-v1",
     "bill-magic-mouse-sensitivity-v1", "bill-magic-field-of-view-v1", keybindsKey, characterKey, cameraViewKey,
@@ -44,7 +48,7 @@
   const isCounter = key => key === "bill-magic-five-order-best" ||
     key === classic + "orders-shipped" || /^bill-magic-pack-and-ship-best(?:-[a-z0-9-]+)?$/.test(key);
   const isDaily = key => /^bill-magic-daily-v1-\d{4}-\d{2}-\d{2}$/.test(key);
-  const isRecap = key => /^bill-magic-recap-v1-(?:training|free-(?:warehouse|cross-dock|power-annex|mezzanine)|timed-(?:warehouse|cross-dock|power-annex|mezzanine)-[1-9][0-9]{0,4})$/.test(key);
+  const isRecap = key => /^bill-magic-recap-v1-(?:training|contract-(?:rush|sale|night|precision|pets)|free-(?:warehouse|cross-dock|power-annex|mezzanine)|timed-(?:warehouse|cross-dock|power-annex|mezzanine)-[1-9][0-9]{0,4})$/.test(key);
   const isPersonalBest = key => isDaily(key) || isRecap(key);
   const isAward = key => /^bill-magic-pack-and-ship-(?:badge|school-star)-[a-z0-9-]+$/.test(key);
   const isGameKey = key => key.length <= 128 &&
@@ -94,8 +98,9 @@
   function validEntry(pair) {
     if (!Array.isArray(pair) || pair.length !== 2) return false;
     const [key, value] = pair;
-    const maxLength = key === keybindsKey ? 1024 : 400;
+    const maxLength = editionKeys.has(key) ? 16384 : key === keybindsKey ? 1024 : 400;
     if (typeof key !== "string" || !isGameKey(key) || typeof value !== "string" || value.length > maxLength) return false;
+    if (editionKeys.has(key)) return parseCareer(value)?.version === 2;
     if (key === careerKey) return Boolean(parseCareer(value));
     if (key === characterKey) return characterIds.includes(value);
     if (key === cameraViewKey) return value === "first" || value === "third";

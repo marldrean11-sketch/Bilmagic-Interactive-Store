@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pet Corner • isolated render test / no saves</title><style>body{margin:0;height:100dvh}</style><body tabindex="-1"><script type="module">
+import {mount} from '../bilmagic-media/studio/visit.js';
+document.head.append(Object.assign(document.createElement('link'),{rel:'icon',href:'data:,'}));
+const look={name:'Maya',vest:'#b8c573',skin:'#ba8160',sleeve:'#3b5247',cuff:'#67816a',palm:'#3b3829',fingers:'#504b37',thumb:'#736748'};
+const close=mount(document.body,{look,id:'maya',breed:'biscuit',name:'Biscuit',preset:new URLSearchParams(location.search).get('quality')||'high',hit(){document.body.dataset.hit='yes'},exit(){close();location.href='../bilmagic-pack-and-ship.html'}});
+</script>

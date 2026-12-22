@@ -37,6 +37,15 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
         drawScene();
       }
     }
+    // Coplanar sign decorations must stay in front of their backing even from an angle.
+    for(const yaw of [-.28,.28]){
+      const camera=buildCameraPose(0,1.56,15,yaw,.035), seen=[];
+      geometry.collectVisible(seen,camera,width,height,cameraFocalLength(camera),0,p=>projectFromCamera(p,camera),clipNear);
+      const panel=seen.find(o=>o.face.label==='BILMAGIC'&&o.face.center[2]>23);
+      const balls=seen.filter(o=>o.face.art&&Math.abs(o.face.center[2]-23.1)<.001&&Math.abs(o.face.center[1]-1.72)<.001);
+      check(panel&&balls.length===8,'missing dispatch display');
+      check(balls.every(o=>o.depth<panel.depth),'numbered balls behind sign');
+    }
     return {frames,points,clipped};
   });
   assert(result.clipped>0);assert.deepEqual(errors,[]);console.log(result);

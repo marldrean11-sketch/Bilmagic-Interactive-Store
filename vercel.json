@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node verification/build-preview.cjs",
+  "outputDirectory": "checkpoint-site"
+}

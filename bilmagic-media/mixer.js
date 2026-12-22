@@ -238,14 +238,16 @@ function enableAudio() {
       music.connect(master);effects.connect(master);room.connect(master);master.connect(context.destination);
       const air=context.createBufferSource(),filter=context.createBiquadFilter();
       air.buffer=noise;air.loop=true;filter.type="lowpass";filter.frequency.value=190;air.connect(filter).connect(room);air.start();
+      const pan=game&&context.createStereoPanner?.(),drive=pan?context.createGain():null;
+      if(pan)drive.connect(pan).connect(room);
       for(const hz of [53,81]){
         const motor=context.createOscillator(),level=context.createGain();
         motor.frequency.value=hz;level.gain.value=.058;
-        motor.connect(level).connect(room);motor.start();
+        motor.connect(level).connect(drive||room);motor.start();
       }
       musicFilter.connect(music);
       const chime=context.createGain();chime.connect(effects);
-      audio={chime,context,master,music,effects,room,pets,musicFilter,noise,mix:"",score:null,scoreBus:null,bar:0,nextBar:0};
+      audio={chime,context,master,music,effects,room,pets,musicFilter,noise,mix:"",score:null,scoreBus:null,bar:0,nextBar:0,pan,drive,nextPan:0};
     }
     if(audio.context.state==="suspended")audio.context.resume().then(()=>syncAudio()).catch(()=>{});
     if(!game&&clock===undefined)clock=setInterval(syncAudio,140);
@@ -291,20 +293,25 @@ function playEffect(name) {
     case "fold": noiseSound(bus,time,.31,.22,720);tone(bus,time+.18,167,77,.14,.073,"triangle");break;
     case "conveyor": noiseSound(bus,time,.51,.18,410);tone(bus,time,74,121,.46,.065);break;
     case "credits": [988,1319].forEach((hz,i)=>tone(bus,time+.29+i*.067,hz,hz,.18,.037));break;
+    case 'foot-metal':
+      noiseSound(bus,time,.08,.12,1150);tone(bus,time,238,161,.12,.034,'triangle');break;
     case "foot":
       noiseSound(bus,time,.105,.17,460);tone(bus,time,111,55,.09,.044);break;
     case "drop":
       noiseSound(bus,time+.09,.16,.21,390);tone(bus,time+.09,96,41,.14,.075);break;
     case "pickup":
     case "pack":
-      noiseSound(bus,time,.135,.12,name==="pack"?530:850);tone(bus,time,185,89,.085,.052,"triangle");break;
+      noiseSound(bus,time,.135,.12,name==="pack"?530:850);tone(bus,time,185,89,.085,.052,"triangle");
+      if(name==="pack")noiseSound(bus,time+.07,.075,.058,360);break;
     case "wrap":
       for(const offset of [0,.082,.23])tone(bus,time+offset,610,180,.048,.048);
       noiseSound(bus,time,.34,.11,1680,"bandpass");tone(bus,time+.12,370,175,.06,.06);break;
     case "tape":
-      noiseSound(bus,time,.39,.24,1170,"bandpass");tone(bus,time+.265,235,95,.09,.063,"triangle");break;
+      noiseSound(bus,time,.31,.20,1170,"bandpass");tone(bus,time+.265,235,95,.09,.063,"triangle");
+      noiseSound(bus,time+.306,.04,.10,2700,"highpass");break;
     case "label":
-      noiseSound(bus,time,.23,.16,1780,"highpass");tone(bus,time+.145,420,180,.06,.040);break;
+      noiseSound(bus,time,.23,.16,1780,"highpass");tone(bus,time+.145,420,180,.06,.040);
+      noiseSound(bus,time+.27,.05,.085,690);break;
     case "print":
       tone(bus,time,245,202,.60,.035,"triangle");
       noiseSound(bus,time+.045,.58,.085,1350,"bandpass");
@@ -335,7 +342,7 @@ function playEffect(name) {
     case "ship":
     case "purchase": {
       const notes=name==="ship"?[440,554.37,659.25]:[392,523.25,587.33];
-      notes.forEach((hz,i)=>tone(bus,time+i*.087,hz,hz,.28,.052,"triangle"));
+      notes.forEach((hz,i)=>tone(bus,time+i*.087,hz,hz,name==='ship'&&i===0?.095:.28,.052,"triangle"));
       if(name==="ship"&&activeMap==="mezzanine"){
         bells(audio.chime,time+.26,.036);
         tone(audio.chime,time+.39,1108.73,1108.73,.55,.035);
@@ -428,6 +435,11 @@ function syncAudio() {
   const {context,master,music,effects,room,pets}=audio;
   const visible=!muted&&masterVolume>0;
   const time=context.currentTime;
+  if(audio.pan&&time>=audio.nextPan){
+    audio.nextPan=time+.09;
+    audio.pan.pan.setTargetAtTime(playing?(state.dockPan||0)*.78:0,time,.09);
+    audio.drive.gain.setTargetAtTime(playing?1/(1+(state.distance||0)*.07):.5,time,.16);
+  }
   const soundLevel=audioSettings.sound?audioSettings.soundVolume/100:0;
   const musicLevel=audioSettings.music&&!trailer&&score?audioSettings.musicVolume/100:0;
   const petLevel=audioSettings.petVolume/100;

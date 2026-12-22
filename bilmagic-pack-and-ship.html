@@ -387,10 +387,14 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
 }
 </style>
 <link rel="stylesheet" href="bilmagic-media/warehouse.css">
+<script src="bilmagic-media/edition.js"></script>
+<link rel="stylesheet" href="bilmagic-media/edition.css">
 <script defer src="bilmagic-media/mixer.js"></script>
 <script src="bilmagic-media/decor.js"></script>
 <script src="bilmagic-media/showroom.js"></script>
+<script defer src="bilmagic-media/career.js"></script>
 <script defer src="bilmagic-media/warehouse.js"></script>
+<script defer src="bilmagic-media/companions.js"></script>
 </head>
 <body data-playing="false">
 <main class="shell">
@@ -400,11 +404,13 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
 </header>
 <section class="heading" aria-labelledby="title">
   <div><p class="eyebrow mono" id="shift-name">Warehouse 07 / Night shift</p><h1 id="title">PACK <span>&amp;</span> SHIP</h1></div>
+  <div id="shift-track" aria-label="Fulfillment progress"><span>Ticket</span><span>Pick</span><span>Pack</span><span>Ship</span><b id="rank-strip"></b></div>
   <div class="meta mono"><span class="dot"></span><span id="facility">Facility online</span></div>
 </section>
 <div class="layout picking" id="gameplay">
   <section class="shift-picker" id="launch" aria-labelledby="shift-picker-title">
     <div class="picker-head"><h2 id="shift-picker-title">Choose a shift</h2><strong class="picker-balance mono" id="picker-balance"></strong></div>
+    <button type="button" class="button" id="contracts" aria-haspopup="dialog">Special contracts ↗</button>
     <div class="picker-grid">
       <button class="button picker-card training-card" id="start-training">
         <strong class="picker-card-head">Training shift <span aria-hidden="true">→</span></strong>
@@ -428,6 +434,7 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
   </section>
   <div class="view-column">
     <div class="view" id="view">
+      <button type="button" id="corner-enter" class="button" hidden aria-haspopup="dialog">Pet Corner ↗</button>
       <canvas id="scene" aria-label="First-person view of the BILMAGIC warehouse"></canvas><div class="grain"></div><canvas class="held-layer" id="held-layer" aria-hidden="true"></canvas>
       <div class="screen-top"><span class="tag mono"><span class="dot"></span><span id="location">Operations</span><span class="clock-hud" id="screen-time">12:00</span></span><div class="view-actions"><button id="lamp" class="utility" aria-pressed="false" data-shortcut="flashlight" data-shortcut-title="Flashlight">Light</button><button id="lock" class="utility" title="Enable mouse look when supported">Mouse look</button><button id="camera-toggle" class="utility" aria-label="Toggle third-person camera" aria-pressed="false" data-shortcut="camera" data-shortcut-title="Switch camera">1st person</button><button id="ticket-toggle" class="utility overlay-only" aria-expanded="false" aria-controls="ticket-panel" data-shortcut="ticket" data-shortcut-title="Show order ticket">Ticket</button><button id="map-toggle" class="utility" aria-expanded="false" aria-controls="map-panel" data-shortcut="map" data-shortcut-title="Toggle warehouse map">Map</button><button id="screen-pause" class="utility overlay-only" data-shortcut="pause" data-shortcut-title="Pause shift">Pause</button><button id="fullscreen" class="utility" aria-pressed="false" data-shortcut="fullscreen" data-shortcut-title="Toggle fullscreen">Fullscreen</button></div></div>
       <div class="reticle" id="reticle" aria-hidden="true">+</div>
@@ -497,6 +504,18 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
 </div>
 <footer class="foot" style="flex-wrap:wrap"><span>BILMAGIC · Zhiyuan Corp.</span><span data-bilmagic-transfer-status role="status" hidden></span><a data-bilmagic-import hidden>Import old saves</a><a href="./">Game intro</a><a href="bilmagic-classic.html">Classic Packing ↗</a></footer>
 </main>
+<dialog id="contract-menu" aria-labelledby="contract-title">
+  <h2 id="contract-title">Special contracts</h2>
+  <p>Five orders per run. Separate records, no career credits or map unlocks. For relaxed play choose Free Play instead.</p>
+  <div class="nav-grid">
+    <button class="button" data-contract="rush">Rush Hour<small>Warehouse 07 · Nine minutes for five large orders. Clock starts after Ready.</small></button>
+    <button class="button" data-contract="sale">Flash Sale<small>Cross-Dock East · Every shipment needs a gift note and gift label.</small></button>
+    <button class="button" data-contract="night">Night Shift<small>Power Annex · The east wing goes dark on every ticket. Use the flashlight or breaker.</small></button>
+    <button class="button" data-contract="precision">Precision Packing<small>Warehouse 07 · Five fragile orders. Use dividers and wrap. Target zero errors.</small></button>
+    <button class="button" data-contract="pets">Pet Adventure<small>Warehouse 07 · Find and pet the dog and cat before your final shipment.</small></button>
+  </div>
+  <div class="dialog-bar"><button class="button" data-close>Back</button></div>
+</dialog>
 <dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">Warehouse menu</h2>
   <div class="nav-grid" id="menu-launch">
@@ -508,6 +527,7 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
   <div class="nav-grid">
     <button class="button" data-open-dialog="character-dialog" aria-haspopup="dialog">Choose character<small id="menu-character-name"></small></button>
     <button class="button" data-open-dialog="settings-dialog" aria-haspopup="dialog">Settings<small>Aiming, graphics, and audio</small></button>
+    <button class="button" id="corner-open" aria-haspopup="dialog">Pet Corner<small>Warehouse 07 · High five</small></button>
     <button class="button" data-open-dialog="motion-settings-dialog" aria-haspopup="dialog">Sound &amp; motion</button>
     <button class="button" id="help" data-open-dialog="help-dialog" aria-haspopup="dialog">Controls<small>Keyboard, mouse, and touch</small></button>
     <button class="button" data-close data-bilmagic-save-menu aria-haspopup="dialog">Save data<small>Export or import a backup</small></button>
@@ -520,7 +540,7 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
   <div class="dialog-bar"><button class="button" data-close>Keep playing</button><a class="button primary" href="./">Exit game</a></div>
 </dialog>
 <dialog id="character-dialog" aria-labelledby="character-title">
-  <h2 id="character-title">Choose your character</h2>
+  <h2 id="character-title">BILMAGIC Locker Room</h2>
   <canvas class="character-preview" id="character-preview" width="560" height="272" aria-label="Warehouse uniform preview"></canvas>
   <div class="character-actions">
     <label for="character-turn">Rotate preview <input id="character-turn" type="range" min="-180" max="180" step="1" value="-22"></label>
@@ -536,6 +556,16 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
     <label class="character-choice"><input type="radio" name="player-character" value="dana"><span><strong>Dana</strong><small>Gold sleeves</small></span></label>
     <label class="character-choice"><input type="radio" name="player-character" value="jc"><span><strong>JC</strong><small>Slate sleeves</small></span></label>
   </fieldset>
+  <div class="edition-colors">
+    <label>Preview zoom<input id="locker-zoom" type="range" min="85" max="160" step="5" value="100"></label>
+    <label>Hair<select id="locker-hair"><option value="">Original</option><option value="#b86831">Copper</option><option value="#432228">Auburn</option><option value="#ddd3b7">Silver</option><option value="#242125">Jet</option></select></label>
+    <label>Work pants<select id="locker-trousers"><option value="">Original</option><option value="#214959">Marine</option><option value="#605341">Khaki</option><option value="#334c36">Forest</option></select></label>
+    <label>Boots<select id="locker-boots"><option value="">Original</option><option value="#77392c">Leather</option><option value="#d5d4bb">Canvas</option><option value="#385668">Slate</option></select></label>
+    <label>Backpack<select id="locker-pack"><option value="">None</option><option value="#b57627">Courier</option><option value="#1e5343">Forest</option><option value="#485879">Indigo</option></select></label>
+    <label>Skin tone<select id="locker-skin"><option value="">Original</option><option value="#e3b494">Sand</option><option value="#c89267">Honey</option><option value="#a97450">Bronze</option><option value="#825438">Umber</option><option value="#633a2c">Walnut</option></select></label>
+    <label>Cuff trim<select id="locker-trim"><option value="">Outfit</option><option value="#458ea1">Ocean</option><option value="#ce9644">Gold</option><option value="#88bd68">Lime</option><option value="#bb705e">Clay</option></select></label>
+    <label>Neckerchief<select id="locker-scarf"><option value="">None</option><option value="#ba4236">Paprika</option><option value="#227670">Jade</option><option value="#505bab">Blueberry</option></select></label>
+  </div>
   <div class="wardrobe-heading"><h3>Wardrobe</h3><strong id="wardrobe-balance"></strong></div>
   <p id="wardrobe-help">Preview any look for free. Buy it once and equip it on any character.</p>
   <div class="wardrobe-options" aria-describedby="wardrobe-help">
@@ -554,6 +584,10 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
   </div>
   <p id="character-status" role="status"></p>
   <div class="dialog-bar"><button class="button primary" data-close>Back to warehouse</button></div>
+</dialog>
+<dialog id="confirm-look" aria-labelledby="purchase-title">
+  <h2 id="purchase-title">Confirm purchase</h2><p id="look-price"></p>
+  <form method="dialog" class="dialog-bar"><button class="button" autofocus value="cancel">Cancel</button><button class="button primary" id="buy-look" value="buy">Buy and equip</button></form>
 </dialog>
 <dialog id="daily-dialog" aria-labelledby="daily-title">
   <h2 id="daily-title">Daily Manifest</h2>
@@ -593,12 +627,29 @@ button:focus-visible,:is(a,summary,select,input):focus-visible{outline:3px solid
     <button class="button" data-open-dialog="character-dialog" aria-haspopup="dialog">Choose character</button>
   </div>
   <fieldset class="quality-options">
-    <legend>3D resolution</legend>
+    <legend>Graphics preset</legend>
+    <label class="quality-option"><input type="radio" name="render-mode" value="medium"><span><strong>Medium</strong><small>85% · balanced detail</small></span></label>
+    <label class="quality-option"><input type="radio" name="render-mode" value="high"><span><strong>High</strong><small>100% · detailed materials</small></span></label>
+    <label class="quality-option"><input type="radio" name="render-mode" value="ultra"><span><strong>Ultra</strong><small>125% · supersampled edges</small></span></label>
     <label class="quality-option"><input type="radio" name="render-mode" value="auto" checked><span><strong>Auto</strong><small>Adapts 3D resolution and texture detail as you play.</small></span></label>
     <label class="quality-option"><input type="radio" name="render-mode" value="performance"><span><strong>Performance</strong><small>Uses 70% resolution and shows textures and soft shadows at close range.</small></span></label>
     <label class="quality-option"><input type="radio" name="render-mode" value="low"><span><strong>Low</strong><small>Uses 50% resolution with flat materials for lower-powered devices.</small></span></label>
   </fieldset>
   <p><output class="mono" id="render-resolution"></output></p>
+  <details id="optics"><summary>Fine tuning · camera &amp; materials</summary>
+    <p id="optics-notice" hidden>Saved settings unavailable. Changes apply only to this session.</p>
+    <fieldset class="quality-options">
+      <label>Resolution multiplier <input data-optic="scale" type="range" min="75" max="120" step="5"><output></output></label>
+      <label>Detail distance <input data-optic="range" type="range" min="60" max="140" step="5"><output></output></label>
+      <label>Camera bob <input data-optic="bob" type="range" min="0" max="125" step="5"><output></output></label>
+      <label>Follow distance <input data-optic="reach" type="range" min="70" max="130" step="5"><output></output></label>
+      <label><input data-optic="shadows" type="checkbox"> Moving shadows</label>
+      <label><input data-optic="print" type="checkbox"> Surface textures &amp; stock markings</label>
+      <label><input data-optic="light" type="checkbox"> Directional light</label>
+      <label><input data-optic="glints" type="checkbox"> Floor highlights</label>
+      <label><input data-optic="smooth" type="checkbox"> Smooth camera recovery</label>
+    </fieldset>
+  </details>
   <div class="frame-options">
     <label for="fps-limit">FPS limit
       <select id="fps-limit">
@@ -937,6 +988,16 @@ let pickerDayExpires=0;
 const sessionBests=new Map();
 let recapTimes={picking:0,packing:0,shipping:0}, recapPhase="picking", accuracyErrors=0;
 let freePlayMap=null, lastFloorCue="";
+let contract=null;
+const routes={rush:'warehouse',sale:'cross-dock',night:'power-annex',precision:'warehouse',pets:'warehouse'};
+function contractOrders(id,batch){
+  if(id==='rush')return batch.map((o,i)=>({...o,items:[...batch[2+i%3].items],note:'Priority freight'}));
+  if(id==='precision'){
+    const options=orderPools.slice(1,4).flat().filter(items=>packingSolver([...items,'divider'])(0));
+    return batch.map(o=>({...o,items:options.splice(Math.floor(Math.random()*options.length),1)[0],special:'fragile',note:'Zero-error challenge'}));
+  }
+  return batch.map(o=>({...o,lightsOut:id==='night',special:id==='sale'?'gift':null,note:contract.name}));
+}
 const careerRun=()=>!training&&!freePlay&&!dailyChallenge;
 const eyeHeight=()=>player.y+1.56+bob;
 const upperFloor=()=>currentMap==="mezzanine"&&player.y>=mezzanine.floor/2;
@@ -979,10 +1040,30 @@ try {
 } catch {}
 let playerAppearance=playerCharacters[playerCharacter];
 let wardrobePreview={};
+const lockerKey='bilmagic-locker-v2';
+let locker={version:2,looks:{}}, lockerSafe=true;
+try {
+  const raw=localStorage.getItem(lockerKey);
+  if(raw!==null){
+    const saved=JSON.parse(raw);
+    if(saved?.version===2&&saved.looks&&typeof saved.looks==='object'&&!Array.isArray(saved.looks))locker=saved;
+    else lockerSafe=false;
+  }
+} catch {lockerSafe=false;}
+const lockerFields={skin:'skin',cuff:'trim',hair:'hair',boots:'boots',trousers:'trousers',pack:'pack',scarf:'scarf'};
+function lockerColors(){
+  const colors={};
+  for(const k of Object.keys(lockerFields)){
+    const color=locker.looks[playerCharacter]?.[k];
+    if(typeof color==='string'&&/^#[a-f0-9]{6}$/i.test(color))colors[k]=color;
+  }
+  return colors;
+}
 function characterLook(look=career.wardrobe?.looks[playerCharacter]) {
   return {...playerCharacters[playerCharacter],...wardrobeCatalog.outfit[look?.outfit]?.colors,
-    ...wardrobeCatalog.glove[look?.glove]?.colors};
+    ...wardrobeCatalog.glove[look?.glove]?.colors,...lockerColors()};
 }
+playerAppearance=characterLook(null);
 const shiftMusic={
   countdown:{name:"Last Call",bpm:105,urgent:true,beat:true,voice:"triangle",
     chords:[[45,55,60,64,71],[43,55,59,62,69],[41,53,57,60,67],[40,56,59,62,64]],motif:[0,1,2,1]},
@@ -1019,7 +1100,8 @@ let nativeFullscreen = false, previousPaint = "", heldMotion = 0;
 const renderModeKey="bill-magic-render-mode-v1";
 const fpsLimitKey="bill-magic-fps-limit-v1", fullscreenFpsKey="bill-magic-fullscreen-fps-v1";
 const frameIntervals={"30":1000/30,"60":1000/60,uncapped:0};
-const renderModes={auto:null,performance:.70,low:.50};
+const renderModes={auto:null,performance:.70,low:.50,medium:.85,high:1,ultra:1.25};
+const optics=BMEdition.prefs;
 const initialAutoScale=.96;
 let renderMode="auto", autoScale=initialAutoScale;
 let frameCosts=0, scaleCheckedAt=0, previousMapAt=0, fpsUpdatedAt=0;
@@ -1075,6 +1157,7 @@ function updateWallet() {
   if(!active)updateShiftPicker();
 }
 function shiftRecordKey() {
+  if(contract)return recapRecordPrefix+'contract-'+contract.id;
   return dailyChallenge?dailyRecordPrefix+dailyChallenge.date:recapRecordPrefix+
     (training?"training":freePlay?"free-"+currentMap:"timed-"+currentMap+"-"+shiftNumber);
 }
@@ -1377,6 +1460,11 @@ function setWarehouse(key) {
   faces.length=0;stations.length=0;solids.length=0;fixtures.length=0;
   floorTextures.clear();
   dockStation=geometry.build(key);
+  if(key==='warehouse')BMEdition.clerestory(surface,box,plate);
+  if(key==='warehouse'){
+    plate(-6.74,.46,22.32,1.92,.38,'PET CORNER',{color:'#123d32',ink:'#ffcd63',glow:true});
+    plate(-6.74,.42,22.32,1.92,.035,'',{color:'#ffcd63'});
+  }
   const startDecor=faces.length;
   decorations.build(key);
   for(let i=startDecor;i<faces.length;i++)faces[i].decoration=true;
@@ -1395,6 +1483,7 @@ function setWarehouse(key) {
   if(key==="mezzanine")footprintsByFloor.set(mezzanine.floor,floorFootprints(mezzanine.floor));
   for(const face of faces) {
     face.fixtureLight=fixtureLevel(face.center);
+    BMEdition.bake(face,key);
     if(face.concrete) {
       const footprints=face.normal[1]>.95?footprintsByFloor.get(face.center[1]):null;
       if(footprints)face.contactShade=contactShade(face.center,footprints);
@@ -1471,6 +1560,7 @@ function characterPose(character,time) {
   if(character.petting) {
     return {...character.petting.pose,speed:0,leg:2, petted:true,time:Math.max(0,time-character.petting.start)};
   }
+  if(character.command)return character.command.pose;
   const cycle=(Math.max(0,time-(character.delay||0))+style.offset)%duration;
   const part=track.find(segment=>cycle<segment.end);
   const phase=cycle-part.start, progress=phase/(part.end-part.start);
@@ -1516,11 +1606,13 @@ function interactWithPet(fetch=false) {
   if(!target)return false;
   const {animal,pose}=target;
   const dog=animal.style.kind==="dog";
+  const friend=window.BMCompanions?.name(animal.style.kind)||animal.style.name;
   if(fetch) {
     if(!dog)return false;
     if(reducedMotion.matches) {
       playEffect("fetch-return");
-      announce("The dog brought the ball back!");
+      window.BMCompanions?.bond("dog","Fetch");
+      announce(friend+" brought the ball back!");
       return true;
     }
     const windup=gameCamera().third?fetchWindupTime:0;
@@ -1548,7 +1640,7 @@ function interactWithPet(fetch=false) {
       travel:Math.hypot(to[0]-pose.x,to[1]-pose.z)/2.85,thrown:!windup,landed:false};
     playerPetAction=windup?{kind:"throw-ball",startedAt:characterTime,point:launch}:null;
     if(!windup)playEffect("fetch-throw");
-    announce("You threw the ball. The dog is on it!");
+    announce("You threw the ball. "+friend+" is on it!");
   } else {
     const greeting={...pose,heading:Math.atan2(player.x-pose.x,player.z-pose.z)};
     if(!animal.petting) {
@@ -1559,8 +1651,13 @@ function interactWithPet(fetch=false) {
         playerPetAction={kind:dog?"pet-dog":"pet-cat",startedAt:characterTime,point};
       }
       playEffect(dog?"pet-dog":"pet-cat");
+      window.BMCompanions?.bond(animal.style.kind,"Pet");
     }
-    announce(dog?"The dog wags its tail.":"The cat leans in and purrs.");
+    if(contract?.id==='pets'){
+      contract.visited.add(dog?'dog':'cat');
+      const other=window.BMCompanions?.name(dog?'cat':'dog')||(dog?'Pip':'Mochi');
+      announce(contract.visited.size===2?'Both friends greeted · finish your shipments!':friend+' greeted · find '+other+' next.');
+    }else announce(friend+(dog?" wags its tail.":" leans in and purrs."));
   }
   previousPaint="";
   return true;
@@ -1569,6 +1666,7 @@ function updateCharacterActivities(now) {
   if(playerPetAction&&(reducedMotion.matches||characterTime-playerPetAction.startedAt>=
     (playerPetAction.kind==="throw-ball"?fetchWindupTime+.28:petStrokeTime)))playerPetAction=null;
   for(const actor of warehouseCharacters) {
+    if(actor.command)window.BMCompanions?.walk(actor);
     if(actor.petting&&(reducedMotion.matches||characterTime-actor.petting.start>=petStrokeTime)) {
       actor.delay=(actor.delay||0)+characterTime-actor.petting.start;
       actor.petting=null;
@@ -1582,7 +1680,8 @@ function updateCharacterActivities(now) {
       dogFetch.dog.delay=(dogFetch.dog.delay||0)+characterTime-dogFetch.start;
       dogFetch=null;
       playEffect("fetch-return");
-      if(now>=noticeUntil||byId("notice").textContent.startsWith("You threw the ball"))announce("The dog brought the ball back!");
+      window.BMCompanions?.bond("dog","Fetch");
+      if(now>=noticeUntil||byId("notice").textContent.startsWith("You threw the ball"))announce((window.BMCompanions?.name("dog")||"The dog")+" brought the ball back!");
     }
   }
   const worker=warehouseCharacters.find(actor=>actor.style===characterStyles[2]);
@@ -1602,13 +1701,21 @@ function rgb(color) {
   }
   return colors.get(color);
 }
+// Bounded direct-mapped cache: reuse identical CSS colors across faces and
+// frames, comparing all channels so changes of fog, beam or circuit stay exact.
+const shadeKeys=new Uint32Array(4096),shadeValues=new Array(4096);
 function shade(color,fog,mul,tint) {
   const [r,g,b]=rgb(color);
   const mixed=mul*(1-fog), normal=1-fog;
   const red=Math.round(Math.min(255,r*mixed+tint[0]*normal+18*fog));
   const green=Math.round(Math.min(255,g*mixed+tint[1]*normal+25*fog));
   const blue=Math.round(Math.min(255,b*mixed+tint[2]*normal+20*fog));
-  return "rgb("+red+","+green+","+blue+")";
+  const key=1+(Math.max(0,red)<<16)+(Math.max(0,green)<<8)+Math.max(0,blue);
+  const slot=Math.imul(key,0x9e3779b1)>>>20;
+  if(shadeKeys[slot]!==key){
+    shadeKeys[slot]=key;shadeValues[slot]="#"+(key-1).toString(16).padStart(6,"0");
+  }
+  return shadeValues[slot];
 }
 function cameraPoint([x,y,z],cy,sy,cp,sp,eye,origin=player) {
   const dx=x-origin.x, dz=z-origin.z;
@@ -1621,12 +1728,14 @@ function buildCameraPose(x,y,z,yaw,pitch,third=false) {
 function projectFromCamera(point,camera) {
   return cameraPoint(point,camera.cy,camera.sy,camera.cp,camera.sp,camera.y,camera);
 }
+let lastFollow=0,followClear=1;
 function gameCamera() {
   const eye=eyeHeight();
   const first=buildCameraPose(player.x,eye,player.z,player.yaw,player.pitch);
   if(cameraView!=="third"||(!active&&!parcelHandoff?.showResult))return first;
   const {cy,sy,cp,sp}=first;
-  const dx=-3.12*sy+1.12*cy, dz=-3.12*cy-1.12*sy, lift=.99;
+  const reach=optics.reach/100;
+  const dx=(-3.12*sy+1.12*cy)*reach, dz=(-3.12*cy-1.12*sy)*reach, lift=.99*reach;
   const cameraClear=distance=>{
     const x=player.x+dx*distance,y=eye+lift*distance,z=player.z+dz*distance;
     const radius=.135;
@@ -1650,6 +1759,11 @@ function gameCamera() {
     }
     clear=next;
   }
+  // Move inward immediately at a wall, damp only the unobstructed return.
+  const tick=performance.now(),elapsed=tick-lastFollow;
+  if(elapsed<180&&optics.smooth&&!reducedMotion.matches&&clear>followClear)
+    clear=lerp(followClear,clear,1-Math.exp(-elapsed/116));
+  lastFollow=tick;followClear=clear;
   if(clear<.29)return first;
   const x=player.x+dx*clear,y=eye+lift*clear,z=player.z+dz*clear;
   const aimDistance=3.1;
@@ -1715,27 +1829,53 @@ function terminalReceiptMesh(now,camera) {
   strip(.445,.49,"#f8f0db");
 }
 function drawGlovedArm(ctx,appearance=playerAppearance) {
-  const {sleeve,cuff,palm,fingers}=appearance;
-  ctx.beginPath();
-  ctx.moveTo(24,49);ctx.lineTo(31,27);ctx.lineTo(56,24);ctx.lineTo(473,465);ctx.lineTo(418,510);
-  ctx.closePath();
-  ctx.fillStyle=sleeve;ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(24,30);ctx.lineTo(51,19);ctx.lineTo(66,40);ctx.lineTo(34,55);ctx.closePath();
-  ctx.fillStyle=cuff;ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(3,-10);ctx.lineTo(22,-9);ctx.lineTo(43,5);ctx.lineTo(53,23);
-  ctx.lineTo(31,36);ctx.lineTo(16,26);ctx.lineTo(1,9);ctx.closePath();
-  ctx.fillStyle=palm;ctx.fill();
-  ctx.lineCap="round";
-  ctx.strokeStyle=fingers;ctx.lineWidth=8;
-  for(const [x,y,length] of [[7,-10,17],[15,-14,19],[26,-11,16]]) {
-    ctx.beginPath();ctx.moveTo(x+length,y+15);ctx.lineTo(x,y);ctx.stroke();
+  const {sleeve,cuff,palm,fingers,thumb}=appearance;
+  ctx.save();
+  const panel=(color,...xy)=>{
+    ctx.beginPath();ctx.moveTo(xy[0],xy[1]);
+    for(let i=2;i<xy.length;i+=2)ctx.lineTo(xy[i],xy[i+1]);
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  };
+  // Folded canvas sleeve and a double-bound reflective wrist closure.
+  panel(sleeve,24,46,51,21,473,465,418,510);
+  panel('#10172455',25,46,34,43,434,495,418,510);
+  panel('#fffad722',48,31,55,27,473,465,455,474);
+  panel('#11192255',34,56,63,33,78,48,53,52,47,68);
+  panel(cuff,17,33,47,11,66,34,34,59);
+  panel('#141e245e',17,33,25,28,43,52,34,59);
+  panel('#fffae83d',44,14,48,11,66,34,61,38);
+  panel(palm,21,37,51,15,59,24,28,46);
+  panel('#f9e8ab',33,32,47,22,51,27,37,37);
+  panel('#fff8de',50,20,53,18,57,23,54,25);
+  panel(palm,0,-5,24,-13,43,-1,52,16,49,21,26,37,8,23,0,8);
+  panel(fingers,6,5,29,-5,45,12,40,19,28,28,17,23);
+  panel('#1713224d',7,5,28,-6,42,4,43,14,33,18,15,14);
+  // Place each articulated knuckle behind a held object; the thumb is drawn last.
+  for(const [x,y,len] of [[30,-12,15],[20,-17,20],[10,-14,21],[1,-7,18]]) {
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.72);
+    panel(palm,-5,-2,-2,-5,3,-5,6,-2,6,len,2,len+3,-5,len+1);
+    panel(fingers,-4,-1,-2,-4,3,-4,5,-2,5,len,0,len+2,-4,len);
+    panel(thumb,-4,-1,-2,-4,3,-4,5,-2,5,2,-4,3);
+    panel('#fff2cc45',-2,-4,3,-4,5,-2,-1,-2);
+    panel('#100e2144',-4,3,-1,4,-1,len+1,-4,len);
+    panel(palm,-4,6,5,5,5,6,-4,8);
+    ctx.restore();
   }
+  panel(thumb,22,22,28,25,39,17,40,19,28,28,22,25);
+  ctx.restore();
 }
 function drawGripThumb(ctx,grip,appearance=playerAppearance) {
-  ctx.lineCap="round";ctx.lineWidth=11;ctx.strokeStyle=appearance.thumb;
-  ctx.beginPath();ctx.moveTo(22,14);ctx.quadraticCurveTo(11,9,lerp(16,-8,grip),3);ctx.stroke();
+  ctx.save();
+  const x=lerp(16,-8,grip),y=lerp(-1,3,grip);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(22,16);ctx.quadraticCurveTo(12,14,9,6);ctx.lineTo(x,y);
+  ctx.lineWidth=14;ctx.strokeStyle=appearance.palm;ctx.stroke();
+  ctx.lineWidth=11.5;ctx.strokeStyle=appearance.thumb;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y-1.8);ctx.lineTo(8,4.5);
+  ctx.lineWidth=2.4;ctx.strokeStyle='#fff4cf55';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(9,9);ctx.lineTo(12,5);
+  ctx.lineWidth=1.4;ctx.strokeStyle=appearance.fingers;ctx.stroke();
+  ctx.restore();
 }
 const supplyHandSize={carton:[100,38],wrap:[100,60],sticker:[68,39],"gift-label":[68,39]};
 function drawBubbleSheet(ctx,w,h) {
@@ -2164,9 +2304,15 @@ const characterSides=[
   [[4,0,3,7],[-1,0,0]],[[1,5,6,2],[1,0,0]],
   [[3,2,6,7],[0,1,0]],[[4,5,1,0],[0,-1,0]]
 ];
-function characterPart(actor) {
+// Clip only the vertical edges of a few large pieces. Distant actors and
+// small gear take the original box path, including its early backface cull.
+const cornerSlope=Math.SQRT1_2;
+const rimNormals=[[0,0,-1],[cornerSlope,0,-cornerSlope],[1,0,0],[cornerSlope,0,cornerSlope],
+  [0,0,1],[-cornerSlope,0,cornerSlope],[-1,0,0],[-cornerSlope,0,-cornerSlope]];
+function characterPart(actor,camera=null) {
   const ca=Math.cos(actor.heading), sa=Math.sin(actor.heading);
-  return (x,y,z,w,h,d,color,pitch=0,yaw=0)=>{
+  const close=!camera||(actor.x-camera.x)**2+(actor.z-camera.z)**2<16;
+  return (x,y,z,w,h,d,color,pitch=0,yaw=0,cut=0)=>{
     const cx=actor.x+ca*x+sa*z, cy=actor.y+y, cz=actor.z+ca*z-sa*x;
     const heading=actor.heading+yaw, c=Math.cos(heading),s=Math.sin(heading);
     const cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -2174,11 +2320,40 @@ function characterPart(actor) {
       const depth=sp*b+cp*k;
       return [c*a+s*depth,cp*b-sp*k,c*depth-s*a];
     };
+    if(cut&&close) {
+      const u=w/2,v=d/2,r=Math.min(cut,u*.8,v*.8);
+      const rim=[[-u+r,-v],[u-r,-v],[u,-v+r],[u,v-r],[u-r,v],[-u+r,v],[-u,v-r],[-u,-v+r]];
+      const ring=y=>rim.map(([x,z])=>{
+        const k=sp*y+cp*z;
+        return [cx+c*x+s*k,cy+cp*y-sp*z,cz+c*k-s*x];
+      });
+      const bottom=ring(-h/2),top=ring(h/2);
+      const emit=(polygon,normal)=>{
+        const [a,b,k]=rotate(...normal),p=polygon[0];
+        if(!camera||a*(p[0]-camera.x)+b*(p[1]-camera.y)+k*(p[2]-camera.z)<0)
+          surface(polygon,color,[a,b,k]);
+      };
+      emit(top,[0,1,0]);emit(bottom,[0,-1,0]);
+      for(let i=0;i<8;i++) {
+        const j=(i+1)%8;
+        emit([bottom[i],bottom[j],top[j],top[i]],rimNormals[i]);
+      }
+      return;
+    }
     const points=characterCorners.map(([a,b,k])=>{
-      const [dx,dy,dz]=rotate(a*w/2,b*h/2,k*d/2);
-      return [cx+dx,cy+dy,cz+dz];
+      const depth=(sp*b*h+cp*k*d)*.5;
+      return [cx+c*a*w*.5+s*depth,cy+(cp*b*h-sp*k*d)*.5,cz+c*depth-s*a*w*.5];
     });
-    for(const [indices,normal] of characterSides)surface(indices.map(index=>points[index]),color,rotate(...normal));
+    // A rigid box has just three distinct half-diagonals. Avoid doing the
+    // general surface bounds calculation at every corner of every limb.
+    const rx=Math.sqrt(h*h+d*d)/2,ry=Math.sqrt(w*w+d*d)/2,rz=Math.sqrt(w*w+h*h)/2;
+    for(const [indices,normal] of characterSides) {
+      const a=points[indices[0]],b=points[indices[2]];
+      const outward=rotate(...normal);
+      if(camera&&outward[0]*(a[0]-camera.x)+outward[1]*(a[1]-camera.y)+outward[2]*(a[2]-camera.z)>=0)continue;
+      faces.push({points:[a,points[indices[1]],b,points[indices[3]]],color,normal:outward,
+        center:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],radius:normal[0]?rx:normal[1]?ry:rz});
+    }
   };
 }
 const rightRest=[.30,.78,.03], rightHold=[.23,1.05,.39], leftRest=[-.30,.78,.03];
@@ -2454,11 +2629,28 @@ function drawAvatarArm(part,side,wrist,bob,style,torsoPoint) {
   const offset=Math.hypot(...wrist.map((value,index)=>value-shoulder[index]));
   const hand=offset>.79?blendPoint(shoulder,wrist,.79/offset):wrist;
   const elbow=blendPoint(shoulder,hand,.53);
-  elbow[0]+=side*.07;
-  elbow[1]-=.09;
-  avatarSegment(part,shoulder,elbow,.122,style.sleeve);
-  avatarSegment(part,elbow,hand,.105,style.sleeve);
-  part(...hand,.11,.088,.11,style.thumb);
+  const sleeve=style.sleeve||'#527078',bend=clamp((.72-offset)*3,0,1);
+  elbow[0]+=side*(.035+.036*bend);
+  elbow[1]-=.13*bend*clamp(1+(hand[1]-shoulder[1])*1.8,0,1);
+  elbow[2]-=.076*bend;
+  avatarSegment(part,shoulder,elbow,.151,sleeve);
+  if(style.cuff)avatarSegment(part,blendPoint(shoulder,elbow,.36),blendPoint(shoulder,elbow,.39),.155,style.cuff);
+  avatarSegment(part,elbow,blendPoint(elbow,hand,style.cuff?.78:.93),.129,sleeve);
+  if(!style.cuff) {
+    part(...hand,.119,.128,.119,style.skin);
+    return;
+  }
+  avatarSegment(part,blendPoint(elbow,hand,.66),blendPoint(elbow,hand,.83),.144,style.cuff);
+  const raised=hand[1]>shoulder[1]+.18;
+  part(...hand,.13,.126,.12,style.palm);
+  if(raised){
+    for(let i=0;i<4;i++)part(hand[0]+side*(i-1.5)*.033,hand[1]+.083,hand[2]+.006,.03,
+      [.084,.098,.087,.067][i],.084,style.fingers);
+    part(hand[0]-side*.077,hand[1]+.019,hand[2]+.015,.049,.088,.074,style.thumb);
+  }else{
+    part(hand[0],hand[1]-.017,hand[2]+.05,.118,.086,.048,style.fingers);
+    part(hand[0]-side*.058,hand[1]+.012,hand[2]+.032,.049,.067,.073,style.thumb);
+  }
 }
 function drawTapeRoll(actor,prop) {
   const {point:[x,y,z],angle}=prop;
@@ -2545,85 +2737,245 @@ function playerGait() {
 function avatarFootPose(side,gait,crouch) {
   const phase=gait.phase+(side===1?0:Math.PI);
   const swing=Math.sin(phase);
-  const reach=swing*lerp(.29,.42,gait.run)*gait.strength*(1-crouch);
-  const lift=Math.max(0,Math.cos(phase))*lerp(.13,.27,gait.run)*gait.strength*(1-crouch);
-  return {swing,reach,lift,foot:[side*(.112+crouch*.052)+gait.lateral*reach,.060+lift,gait.forward*reach]};
+  const stride=gait.strength*(1-crouch);
+  // During contact the sole travels backwards by the distance moved, rather
+  // than easing through the floor. Ease only the airborne recovery stroke.
+  const cycle=(phase/(2*Math.PI)+1)%1,contact=lerp(.4,.36,gait.run);
+  const land=(1-contact)/2,flight=((cycle+land)%1)/(1-contact);
+  const planted=cycle>=land&&cycle<=1-land;
+  const reach=(planted?.5-cycle:contact*(actionEase(flight)-.5))*lerp(1.76,2.2,gait.run)*stride;
+  const lift=planted?0:Math.sin(flight*Math.PI)**2*lerp(.13,.255,gait.run)*stride;
+  // Side-step: open the stance on the lead step, close it on the trailing
+  // step. A full forward stride applied sideways would cross both boots.
+  const spread=side*gait.lateral*reach;
+  const stance=.112+crouch*.052+Math.max(-.019,spread*.57);
+  return {swing,reach,lift,foot:[side*stance,.060+lift,gait.forward*reach]};
 }
 function drawAvatarLeg(part,side,gait,crouch,bob,uniform,boots) {
-  const {foot,lift}=avatarFootPose(side,gait,crouch);
+  const {foot,lift,swing}=avatarFootPose(side,gait,crouch);
   const hip=[side*.107,.746+bob-.38*crouch,0];
   const knee=blendPoint(hip,foot,.51);
-  knee[2]+=.066+crouch*.18+lift*.44;
-  avatarSegment(part,hip,knee,.157,uniform);
-  avatarSegment(part,knee,foot,.14,uniform);
-  part(foot[0],foot[1],foot[2]+.05,.163,.115,.265,boots,-lift*.28);
+  knee[0]+=side*crouch*.085+lift*gait.lateral*.38;
+  knee[2]+=.042+crouch*.205+lift*.74;
+  avatarSegment(part,hip,knee,.171,uniform);
+  const ankle=[foot[0],foot[1]+.051,foot[2]];
+  avatarSegment(part,knee,ankle,.151,uniform);
+  const pitch=lift*(.61-swing*1.85)*gait.forward,cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const shoe=(dy,dz,w,h,d,color,cut=0)=>part(foot[0],foot[1]+dy*cp-dz*sp,
+    foot[2]+dz*cp+dy*sp,w,h,d,color,pitch,0,cut);
+  shoe(-.041,.044,.191,.036,.288,'#191c1c',.022);
+  shoe(.024,.038,.181,.098,.271,boots,.022);
+  shoe(.082,-.013,.178,.053,.176,'#616059');
+  shoe(.074,.114,.124,.016,.051,'#ada98f');
+  shoe(.021,-.1,.132,.024,.01,'#c9bd91');
+}
+// Flat stitching and facial features share their panel's depth. Sorting each
+// tiny feature by its own center would hide the far eye on a turned head.
+function avatarPanel(actor,torsoPoint,y,z,side=1) {
+  const point=(x,dy,dz=0)=>playerWorldPoint(torsoPoint([x,y+dy,z+dz]),actor);
+  const center=point(0,0),normal=point(0,0,side).map((v,i)=>v-center[i]);
+  let layer=0;
+  const paint=(points,radius,color,options)=>faces.push({points,center,normal,color,radius,
+    bias:-.002-(++layer)*.00015,...options});
+  const panel=(x,dy,w,h,color,options)=>{
+    const l=x+side*w/2,r=x-side*w/2,t=dy+h/2,b=dy-h/2;
+    paint([point(l,t),point(r,t),point(r,b),point(l,b)],Math.hypot(Math.abs(x)+w/2,Math.abs(dy)+h/2),color,options);
+  };
+  panel.shape=(color,...coords)=>{
+    const points=[];let radius=0;
+    for(let i=0;i<coords.length;i+=2){
+      points.push(point(coords[i],coords[i+1]));
+      radius=Math.max(radius,coords[i]**2+coords[i+1]**2);
+    }
+    paint(points,Math.sqrt(radius),color);
+  };
+  return panel;
 }
 function drawUniformNameBadge(actor,torsoPoint,bob) {
   for(const side of [-1,1]) {
-    const halfWidth=side===-1?.197:.136,centerY=(side===-1?1.21:1.14)+bob;
-    const z=side*.152;
-    const point=(x,y)=>playerWorldPoint(torsoPoint([x,y,z]),actor);
-    const origin=playerWorldPoint(torsoPoint([0,0,0]),actor);
-    const toward=playerWorldPoint(torsoPoint([0,0,side]),actor);
-    const normal=toward.map((coordinate,index)=>coordinate-origin[index]);
-    const left=halfWidth*side;
-    surface([point(left,centerY+.035),point(-left,centerY+.035),
-      point(-left,centerY-.035),point(left,centerY-.035)],"#25332a",normal,
-      {label:actor.style.name,ink:"#f5efdb",emissive:true,bias:-.008});
+    const panel=avatarPanel(actor,torsoPoint,1.09+bob,side*.145,side);
+    const w=side===1?.237:.349,y=side===1?.065:.11;
+    panel(0,y,w+.019,.093,'#f5edb7',{bias:-.009});
+    panel(0,y,w,.073,'#21332d',{label:actor.style.name,ink:'#fff6dd',emissive:true,bias:-.01});
+  }
+}
+const crewHair={Maya:'#36242b',Rio:'#211c23',Kai:'#713e29',Khem:'#241f24',King:'#211c28',Dana:'#633826',JC:'#292129'};
+function drawCrewHead(actor,part,torsoPoint,bob,lean,detail) {
+  const {style,time,gait}=actor,{name,skin,vest,sleeve='#415960'}=style;
+  const hair=style.hair||crewHair[name]||'#342826',ink='#211c25',cream='#fff1c9';
+  const head=(x,y,z,w,h,d,color,pitch=0,cut=0)=>part(...torsoPoint([x,y+bob,z]),w,h,d,color,lean+pitch,0,cut);
+  const smile=actor.previewWave||(!actor.speed&&actor.leg>=0&&!actor.job&&detail);
+  const cap=name==='Maya'&&vest===playerCharacters.maya.vest?'#cde34d':vest;
+  head(0,1.493,0,.372,.306,.324,skin,0,.032);
+  head(0,1.515,-.127,.385,.218,.103,hair,0,.029);
+  const face=avatarPanel(actor,torsoPoint,1.493+bob,.162);
+  const blink=reducedMotion.matches?0:clamp(1.6-Math.abs((time+(style.offset||0))%3.83-2.72)*17,0,1);
+  const glance=reducedMotion.matches?0:Math.sin(time*1.45)*.005;
+  const iris=({Maya:'#955738',Rio:'#39888a',Kai:'#607a53',Khem:'#947148',King:'#674135',Dana:'#447866',JC:'#5a718d'})[name];
+  for(const side of [-1,1]) {
+    const x=side*.077;
+    if(smile)face.shape(ink,x-.031,-.019,x-.028,.009,x-.013,.024,x+.012,.024,x+.028,.01,x+.031,-.019,
+      x+.016,-.019,x+.012,.001,x,.008,x-.012,.001,x-.016,-.019);
+    else face(x,-.003,.049,.061-blink*.051,ink);
+    if(!detail)continue;
+    if(!smile&&blink<.4){
+      face(x+glance,-.02,.032,.017,iris||'#946044');
+      face(x+glance-.007,.01,.018,.019,'#fffaf2');
+    }
+    const brow=smile?.055:.048;
+    face.shape(hair,x-side*.027,brow-.008,x-side*.023,brow+.006,x+side*.025,brow+.012,x+side*.031,brow-.002);
+    head(side*.187,1.466,-.002,.046,.072,.052,skin);
+    head(side*.17,1.547,-.047,.053,.124,.203,hair);
+    if(smile||name==='Maya'||name==='Dana')face(side*.12,-.047,.044,smile?.024:.017,smile?'#f88369':'#db8266');
+    if(name==='Maya'||name==='Dana')head(side*.198,1.424,.006,.023,.026,.025,'#ffca5e');
+  }
+  if(detail) {
+    if(smile){
+      face.shape('#562129',-.052,-.055,0,-.061,.052,-.055,.043,-.088,.022,-.103,-.019,-.103,-.043,-.088);
+      face.shape('#fb7871',-.031,-.091,-.015,-.081,.015,-.081,.031,-.091,.018,-.104,-.018,-.104);
+    }else face.shape('#502a28',-.044,-.059,-.02,-.072,.02,-.072,.044,-.059,.04,-.077,.017,-.087,-.017,-.087,-.04,-.077);
+  }
+  if(currentMap==='mezzanine'&&style.kind==='worker') {
+    head(0,1.61,.02,.35,.08,.32,'#fff4dc');
+    head(0,1.71,.02,.28,.14,.26,'#c8363e');
+    head(.09,1.81,0,.16,.08,.14,'#de3542');
+    head(.19,1.8,0,.09,.09,.09,'#fff5da');
+    return;
+  }
+  if(name==='Maya') {
+    // The tied lock trails the step instead of moving rigidly with the cap.
+    const sway=reducedMotion.matches?0:Math.sin(time*2)*.008+Math.sin((gait?.phase||0)-.65)*(gait?.strength||0)*.059;
+    head(.079,1.64,-.212,.142,.103,.104,'#eab64c');
+    head(.109+sway*.32,1.587,-.278,.168,.208,.151,hair,.38,.034);
+    head(.16+sway,1.442,-.31,.136,.168,.121,hair,-.14);
+    head(.183+sway,1.361,-.286,.104,.078,.093,hair,-.29);
+    for(const side of [-1,1])head(side*.169,1.536,.106,.049,side===1?.18:.14,.072,hair);
+    head(-.107,1.575,.157,.093,.068,.039,hair,.16);
+  }
+  if(name==='Rio'||name==='King') {
+    const knit=name==='Rio';
+    head(0,1.697,0,.393,.117,.343,knit?vest:hair,0,.067);
+    head(0,1.607,0,.416,.075,.368,knit?sleeve:vest,0,.05);
+    if(knit) {
+      head(0,1.763,-.02,.29,.051,.263,vest,0,.057);
+      const band=avatarPanel(actor,torsoPoint,1.607+bob,.184);
+      band(-.089,0,.078,.059,cream);band(-.089,0,.045,.023,sleeve);
+      if(detail)for(let i=0;i<4;i++)band(.01+.034*i,0,.009,.062,vest);
+    } else {
+      for(const side of [-1,1])head(side*.117,1.758,-.026,.154,.092,.245,hair,side*.14);
+      head(0,1.777,.065,.155,.085,.226,hair,.21);
+      head(0,1.611,.185,.102,.022,.012,cream);
+      head(-.17,1.579,-.199,.079,.159,.05,vest,.39);
+    }
+    return;
+  }
+  const reverse=name==='Kai',helmet=name==='Dana',visor=name==='Khem';
+  head(0,1.65,0,.412,.129,.361,visor?hair:cap,0,.044);
+  head(0,1.596,reverse?-.212:.212,helmet?.458:.409,.038,.166,helmet||name==='Maya'?cap:sleeve,0,.034);
+  if(helmet) {
+    head(0,1.72,0,.345,.078,.317,vest,0,.062);
+    head(0,1.748,0,.068,.054,.33,cream);
+    for(const side of [-1,1])head(side*.141,1.418,-.151,.109,.252,.111,hair);
+  } else if(reverse) {
+    head(0,1.629,.182,.252,.049,.016,sleeve);
+    head(-.096,1.572,.157,.117,.068,.059,hair,.15);
+    const strap=avatarPanel(actor,torsoPoint,1.629+bob,.19);
+    for(let i=0;i<4;i++)strap(.012+i*.029,0,.013,.014,cream);
+    head(0,1.725,0,.059,.025,.059,sleeve);
+  } else if(visor) {
+    head(0,1.615,.012,.422,.056,.368,vest);
+    head(-.082,1.722,.035,.153,.061,.227,hair,.13);
+    for(const side of [-1,1]) {
+      head(side*.2,1.489,0,.084,.16,.132,sleeve);
+      head(side*.244,1.489,0,.018,.099,.084,vest);
+    }
+  } else if(detail) {
+    head(0,1.726,0,.061,.023,.061,cap);
+    head(0,1.628,-.184,.199,.041,.016,sleeve);
+    head(0,1.578,.242,.343,.009,.097,sleeve);
+  }
+  if(detail&&!reverse&&!visor) {
+    const patch=avatarPanel(actor,torsoPoint,1.65+bob,.1805);
+    patch(0,.009,.116,.074,sleeve);patch(0,.009,.064,.039,cream);patch(0,.018,.014,.021,cap);
+    if(name==='JC') {
+      for(const side of [-1,1]) {
+        for(const y of [-.049,.041])face(side*.077,y,.117,.013,ink);
+        for(const x of [.024,.13])face(side*x,-.004,.013,.086,ink);
+      }
+      face(0,.006,.046,.012,ink);
+    }
   }
 }
 function drawWarehouseWorker(actor,part) {
   const {style,time,speed,leg,job,gait}=actor;
-  const walkSwing=speed?Math.sin(time*11*speed)*.46:0;
+  const motion=gait||{phase:time*speed*5.8,strength:speed?.9:0,run:0,lateral:0,forward:1};
   const crouch=actor.action?.crouch||0;
-  const bob=gait?Math.abs(Math.cos(gait.phase))*lerp(.022,.058,gait.run)*gait.strength*(1-crouch):
-    speed?Math.abs(Math.sin(time*11*speed))*.025:0;
+  const breath=reducedMotion.matches?0:Math.sin(time*2.15)*.009*(1-motion.strength);
+  const bob=breath+Math.cos(motion.phase)**2*lerp(.026,.058,motion.run)*motion.strength*(1-crouch);
+  const sway=Math.cos(motion.phase)*.024*motion.strength*(1-crouch);
   const lean=(gait?.run||0)*.24+(actor.action?.lean||0);
   const c=Math.cos(lean),s=Math.sin(lean);
-  const torsoPoint=([x,y,z])=>[x,.72+(y-.72)*c-z*s-crouch*.38,(y-.72)*s+z*c];
-  const upper=(x,y,z,w,h,d,color)=>part(...torsoPoint([x,y,z]),w,h,d,color,lean);
+  const torsoPoint=([x,y,z])=>[x-sway,.72+(y-.72)*c-z*s-crouch*.38,(y-.72)*s+z*c];
+  const upper=(x,y,z,w,h,d,color,cut=0)=>part(...torsoPoint([x,y,z]),w,h,d,color,lean,0,cut);
   const checking=!speed&&leg>=0&&!job;
   const nearby=Math.hypot(actor.x-player.x,actor.z-player.z)<2.8&&Math.abs(actor.y-player.y)<.7;
-  const limb=(x,y,z,width,length,depth,angle,color)=>{
-    part(x,y-Math.cos(angle)*length/2,z-Math.sin(angle)*length/2,width,length,depth,color,angle);
-  };
-  const uniform=style.sleeve||"#415960", boots="#252b2b", strip="#e6e2a7";
-  upper(0,.66+bob,0,.39,.21,.26,uniform);
-  upper(0,1.075+bob,0,.47,.54,.29,style.vest);
-  upper(0,.986+bob,.147,.46,.043,.015,strip);
-  upper(0,1.097+bob,-.147,.44,.045,.015,strip);
-  upper(-.132,1.195+bob,.151,.037,.215,.02,strip);
-  upper(.132,1.195+bob,.151,.037,.215,.02,strip);
-  if(actor.wearsBadge)drawUniformNameBadge(actor,torsoPoint,bob);
-  else upper(.055,1.135+bob,.157,.082,.058,.024,"#e9e4ce");
-  upper(0,1.456+bob,0,.272,.267,.246,style.skin);
-  if(currentMap==='mezzanine'&&!gait){
-    upper(0,1.61+bob,.02,.35,.08,.32,'#fff4dc');
-    upper(0,1.71+bob,.02,.28,.14,.26,'#c8363e');
-    upper(.09,1.81+bob,0,.16,.08,.14,'#de3542');
-    upper(.19,1.8+bob,0,.09,.09,.09,'#fff5da');
-  } else upper(0,1.612+bob,.022,.34,.12,.31,style.vest);
-  upper(0,1.556+bob,.16,.36,.043,.223,"#4b5548");
+  const uniform=style.sleeve||"#415960", boots=style.boots||"#252b2b", strip="#f5edb7";
+  const trousers=style.trousers||(style.kind==='worker'?uniform:'#333a45');
+  const detail=nearby||style.kind!=='worker';
+  upper(0,.699+bob,0,.379,.222,.26,trousers);
+  upper(0,.808+bob,0,.417,.067,.305,boots);
+  const vest=style.name==='Maya'&&style.vest===playerCharacters.maya.vest?'#c9df52':style.vest;
+  upper(0,1.09+bob,0,.457,.51,.29,vest);
+  if(detail)upper(0,.809+bob,.155,.113,.054,.023,'#b6af8b');
+  if(style.scarf){
+    upper(0,1.351+bob,0,.371,.065,.32,style.scarf);
+    upper(.106,1.309+bob,.166,.079,.084,.045,style.scarf);
+    upper(.106,1.32+bob,.192,.072,.012,.008,strip);
+  }
+  if(style.pack){
+    upper(0,1.016+bob,-.223,.343,.366,.167,style.pack,.033);
+    upper(0,.944+bob,-.318,.262,.139,.046,uniform);
+    upper(0,.985+bob,-.343,.239,.018,.008,strip);
+    for(const d of [-1,1])upper(d*.174,1.23+bob,0,.047,.247,.308,style.pack);
+  }
   for(const side of [-1,1]) {
-    const swing=side*walkSwing;
-    upper(side*.052,1.471+bob,.125,.033,.028,.014,boots);
-    if(gait)drawAvatarLeg(part,side,gait,crouch,bob,uniform,boots);
-    else {
-      limb(side*.107,.755+bob,0,.153,.60,.17,swing,uniform);
-      part(side*.107,Math.max(.064,.755+bob-.63*Math.cos(swing)),-.63*Math.sin(swing)+.045,.164,.118,.275,boots);
+    const panel=avatarPanel(actor,torsoPoint,1.09+bob,side*.145,side);
+    panel(0,-.101,.457,.074,uniform);
+    panel(0,-.101,.457,.053,strip);
+    if(detail) {
+      for(const edge of [-1,1]) {
+        panel(edge*.167,.083,.046,.343,strip);
+        panel(edge*.212,0,.014,.51,uniform);
+        if(side===1){
+          panel(edge*.126,-.192,.113,.068,style.cuff||uniform);
+          panel(edge*.126,-.178,.113,.011,uniform);
+          panel(edge*.126,-.189,.014,.013,strip);
+        }else panel(edge*.126,-.193,.108,.016,uniform);
+      }
+      if(side===1) {
+        panel(0,-.02,.015,.428,uniform);
+        panel.shape(uniform,-.128,.255,.128,.255,0,.148);
+        panel.shape(style.skin,-.063,.255,.063,.255,0,.204);
+        panel(0,.149,.024,.042,strip);
+      }
     }
+  }
+  if(actor.wearsBadge||detail)drawUniformNameBadge(actor,torsoPoint,bob);
+  drawCrewHead(actor,part,torsoPoint,bob,lean,detail);
+  for(const side of [-1,1]) {
+    drawAvatarLeg(part,side,motion,crouch,bob,trousers,boots);
     const wrist=side===1?actor.action?.right:actor.action?.left;
     if(wrist){drawAvatarArm(part,side,wrist,bob,style,torsoPoint);continue;}
-    if(gait) {
-      const {reach}=avatarFootPose(side,gait,crouch);
-      const arm=torsoPoint([side*.30-gait.lateral*reach*.33,.78+gait.run*.30,-gait.forward*reach*.72+gait.run*.10]);
-      drawAvatarArm(part,side,arm,bob,style,torsoPoint);continue;
-    }
     const waving=(actor.previewWave||checking&&nearby)&&side===1;
-    const arm=job==="pack"?-1.12+Math.sin(time*7+side)*.24:
-      job?-1.15:waving?-2.25+Math.sin(time*13)*.28:checking?-1.05:-swing*.72;
-    limb(side*.279,1.24+bob,0,.115,.40,.12,arm,style.sleeve||"#527078");
-    part(side*.279,1.24+bob-.441*Math.cos(arm),-.441*Math.sin(arm),.104,.10,.108,style.thumb||style.skin,arm);
+    const {reach}=avatarFootPose(side,motion,crouch);
+    let arm=torsoPoint([side*.323-motion.lateral*reach*.105,.773+bob+motion.run*.23+reach*reach*.52,
+      .052-motion.forward*reach*.79+motion.run*.14]);
+    if(waving)arm=[.422+Math.sin(time*13)*.081,1.546+bob+Math.cos(time*13)*.028,.167];
+    else if(job||checking) {
+      const angle=job==='pack'?-1.12+Math.sin(time*7+side)*.24:job?-1.15:-1.05;
+      arm=[side*(checking?.155:.233),1.24+bob-.441*Math.cos(angle),-.441*Math.sin(angle)];
+    }
+    drawAvatarArm(part,side,arm,bob,style,torsoPoint);
   }
   if(checking&&!nearby) {
     part(.03,1.083,.382,.25,.017,.31,"#37463c",-.42);
@@ -2631,6 +2983,10 @@ function drawWarehouseWorker(actor,part) {
   }
   if(actor.action) {
     if(actor.action.prop)drawAvatarProp(part,actor.action.prop,actor);
+  } else if(job==='scan'&&time>=.6){
+    // Inspect the readout after releasing the carton, using the dock pose.
+    part(.206,1.088,.417,.127,.151,.061,'#263932',-.26);
+    part(.206,1.1,.383,.097,.083,.009,time<.95?'#efb951':'#96e893',-.26);
   } else if(job==="pack"&&time<1.65) {
     part(.38,1.064,.68,.36,.05,.26,"#ba9862");
     for(const side of [-1,1]) {
@@ -2660,11 +3016,11 @@ function drawCharacterNameTag(actor,camera) {
     [right,y-halfHeight,far],[left,y-halfHeight,near]],"#202921",
     [-camera.sy,0,-camera.cy],{label:name,ink:"#f4ebd5",emissive:true,bias:-.08});
 }
-function drawLocalPlayer(action) {
+function drawLocalPlayer(action,camera) {
   const actor={...player,heading:player.yaw,style:playerAppearance,action,wearsBadge:true,
-    gait:playerGait(),speed:0,time:0,leg:-1};
+    gait:playerGait(),speed:0,time:characterTime,leg:-1};
   const start=faces.length;
-  drawWarehouseWorker(actor,characterPart(actor));
+  drawWarehouseWorker(actor,characterPart(actor,camera));
   for(let i=start;i<faces.length;i++)faces[i].playerAvatar=true;
   if(action?.beam) {
     const {from:[x,y,z],to:[u,v,w],accepted}=action.beam;
@@ -2678,15 +3034,31 @@ function drawCharacterPreview(waveTime) {
   const style=characterLook(wardrobePreview);
   const heading=Number(byId("character-turn").value)*Math.PI/180;
   const start=faces.length;
-  const actor={style,heading,time:waveTime??0,previewWave:waveTime!==undefined,x:0,y:0,z:0,speed:0,leg:-1};
+  const now=performance.now();
+  // Share the wave's frame handle so a wave, dialog close or outfit change
+  // always cancels the previous idle loop. Idle doesn't need full frame rate.
+  cancelAnimationFrame(characterWaveFrame);
+  if(waveTime===undefined&&characterDialog.open&&!reducedMotion.matches) {
+    const idle=stamp=>{
+      if(!characterDialog.open)return;
+      if(stamp-now>=50||reducedMotion.matches)drawCharacterPreview();
+      else characterWaveFrame=requestAnimationFrame(idle);
+    };
+    characterWaveFrame=requestAnimationFrame(idle);
+  }
+  const actor={style,heading,time:waveTime??(reducedMotion.matches?0:now/1000),
+    previewWave:waveTime!==undefined,wearsBadge:true,x:0,y:0,z:0,speed:0,leg:-1};
   drawWarehouseWorker(actor,characterPart(actor));
   const model=faces.splice(start);
-  const cx=preview.width*.36,ground=preview.height-24,scale=125;
-  const gradient=drawing.createRadialGradient(cx,ground-105,28,cx,ground-105,278);
-  gradient.addColorStop(0,"#304a3c");gradient.addColorStop(1,"#101a14");
+  const zoom=byId('locker-zoom').valueAsNumber/100;
+  const cx=preview.width*.33,ground=preview.height-24+Math.max(0,zoom-1)*209,scale=125*zoom;
+  const gradient=drawing.createRadialGradient(cx-29,68,8,cx,121,278);
+  gradient.addColorStop(0,'#688975');gradient.addColorStop(.72,'#213e34');gradient.addColorStop(1,'#0e201b');
   drawing.fillStyle=gradient;drawing.fillRect(0,0,preview.width,preview.height);
-  drawing.fillStyle="#0b150fc5";drawing.beginPath();drawing.ellipse(cx,ground,62,12,0,0,Math.PI*2);drawing.fill();
-  model.sort((a,b)=>(a.center[2]+a.center[1]*.20)-(b.center[2]+b.center[1]*.20));
+  for(const [radius,dy,color] of [[91,4,'#889b76'],[91,1,'#344c40'],[85,1,'#61745b'],[82,1,'#274236'],[54,0,'#13261f']]){
+    drawing.fillStyle=color;drawing.beginPath();drawing.ellipse(cx,ground+dy,radius,radius*.19,0,0,Math.PI*2);drawing.fill();
+  }
+  model.sort((a,b)=>(a.center[2]+a.center[1]*.20-(a.bias||0))-(b.center[2]+b.center[1]*.20-(b.bias||0)));
   for(const face of model) {
     const [nx,ny,nz]=face.normal;
     if(nz+.20*ny<=0)continue;
@@ -2697,16 +3069,26 @@ function drawCharacterPreview(waveTime) {
       else drawing.moveTo(px,py);
     });
     drawing.closePath();
-    drawing.fillStyle=shade(face.color,0,.89+nz*.14+ny*.15+nx*.07,[0,0,0]);
+    drawing.fillStyle=shade(face.color,0,.83+nz*.27+ny*.31+nx*.10,[5,3,0]);
+    if(face.points.length>4&&!face.bias){drawing.strokeStyle=drawing.fillStyle;drawing.lineWidth=.65;drawing.stroke()}
     drawing.fill();
+    if(face.label) {
+      const [a,b]=face.points,w=(a[0]-b[0])*scale;
+      if(w<9)continue;
+      drawing.save();drawing.clip();
+      drawing.translate(cx+b[0]*scale,ground-(b[1]-.2*b[2])*scale);
+      drawing.transform(zoom,.2*(a[2]-b[2])*scale*zoom/w,0,zoom,0,0);
+      drawing.fillStyle=face.ink;drawing.font='bold 8px system-ui';drawing.textAlign='center';
+      drawing.fillText(face.label,w/(2*zoom),7.6,w/zoom-2);drawing.restore();
+    }
   }
   drawing.save();
   drawing.beginPath();drawing.roundRect(344,58,180,156,8);drawing.clip();
   drawing.fillStyle="#172b21";drawing.fillRect(344,58,180,156);
   drawing.fillStyle="#dae4d5";drawing.font="12px system-ui";
   drawing.fillText("First-person view",359,82);
-  drawing.translate(397,114);
-  drawing.scale(1.7,1.7);
+  drawing.translate(388,130);
+  drawing.scale(1.75,1.75);
   drawGlovedArm(drawing,style);drawGripThumb(drawing,.75,style);
   drawing.restore();
 }
@@ -2714,40 +3096,111 @@ function drawWarehousePet(actor,part) {
   const {style,time,speed,leg,petted,fetching,returning}=actor;
   const dog=style.kind==="dog", playing=!speed&&leg===2, resting=!speed&&leg===0;
   const phase=time*(speed>1.5?18:12);
+  const happy=petted||returning, idle=!speed&&!playing&&!resting&&!happy&&!reducedMotion.matches;
+  const groom=!dog&&idle?Math.max(0,Math.sin(time*.85-1.7))**6:0;
+  const lift=actor.highFive||groom*.76;
+  const blink=petted||resting&&time>.55||time%3.25>3.12;
+  const close=actor.preview||Math.hypot(actor.x-player.x,actor.z-player.z)<5;
   const bouncing=speed?Math.abs(Math.sin(phase))*.033:
-    playing?Math.max(0,Math.sin(time*9))*.065:0;
-  const fur=dog?"#b88454":"#bd6e3f", lightFur=dog?"#e5c396":"#edc697";
-  const darkFur=dog?"#6d4b37":"#8d482c", collar=currentMap==="mezzanine"?"#ec3444":dog?"#558c77":"#6f87af";
-  if(currentMap==='mezzanine')for(const d of [-1,1])part(d*.065,(.51+bouncing-(playing?.12:0))*(dog?1:.73),dog?.47:.35,.10,.09,.05,dog?'#be222e':'#e53a4d',d*.45);
-  const scale=dog?1:.73, width=dog?.31:.25;
+    playing?Math.max(0,Math.sin(time*9))*.065:Math.sin(time*3.2)*.009;
+  const breed=dog&&window.BMCompanions?.dog(),corgi=breed==='biscuit',husky=breed==='luna';
+  const fur=husky?'#536175':corgi?'#e78326':dog?'#c38850':'#cb7435', lightFur=husky||corgi?'#fff2db':dog?'#ffe0b5':'#ffe1b6';
+  const darkFur=husky?'#303847':corgi?'#b05320':dog?'#75462d':'#8d482c', collar=currentMap==='mezzanine'?'#ec3444':dog?'#21855b':'#456996';
+  const scale=corgi?.84:dog?1:.73, width=(corgi?.37:dog?.321:.303)*scale;
   const bodyY=(.34+bouncing-(playing?.038:resting?.035:0))*scale;
-  const noseY=(.54+bouncing-(playing?.12:0))*scale;
-  part(0,bodyY,0,width,.30*scale,.62*scale,fur,playing?-.14:0);
-  part(0,bodyY-.072*scale,.14*scale,width*.90,.173*scale,.27*scale,lightFur);
-  part(0,noseY,.338*scale,.254*scale,.248*scale,.251*scale,fur);
-  part(0,noseY-.027*scale,.388*scale,.27*scale,.061*scale,.245*scale,collar);
-  part(0,noseY-.064*scale,.50*scale,.177*scale,.112*scale,(dog?.23:.11)*scale,lightFur);
-  part(0,noseY-.036*scale,(dog?.615:.557)*scale,.081*scale,.058*scale,.048*scale,"#332b28");
-  for(const side of [-1,1]) {
-    const earWidth=dog?.084:.075, earHeight=dog?.185:.16;
-    part(side*(dog?.133:.083)*scale,noseY+(dog?.001:.164)*scale,.315*scale,
-      earWidth*scale,earHeight*scale,.103*scale,dog?darkFur:fur,dog?.30:0);
-    if(!dog)part(side*.083*scale,noseY+.163*scale,.373*scale,.042*scale,.082*scale,.018*scale,"#e7a58b");
-    part(side*.081*scale,noseY+.035*scale,.468*scale,.032*scale,.033*scale,.018*scale,"#302821");
-    for(const end of [-1,1]) {
-      const stride=speed?Math.sin(phase+side*end*Math.PI/2)*.54:playing&&end===1?-.30:0;
-      const hip=(.245+bouncing-(resting?.044:0))*scale;
-      const foot=side*width*.33;
-      const z=end*.215*scale;
-      part(foot,hip-.086*scale*Math.cos(stride),z-.086*scale*Math.sin(stride),.082*scale,.186*scale,.081*scale,darkFur,stride);
-      part(foot,Math.max(.047*scale,hip-.191*scale*Math.cos(stride)),z-.191*scale*Math.sin(stride)+.021*scale,
-        .091*scale,.081*scale,.110*scale,lightFur);
+  const noseY=(.54+bouncing-(playing&&!petted?.12:resting?.15:0)+(happy?.029:0)+Math.sin(time*4)*.008-groom*(.085+.018*Math.sin(time*15)))*scale;
+  const tilt=idle?Math.sin(time*1.8)*.08+groom*.17:0,ct=Math.cos(tilt),st=Math.sin(tilt);
+  const head=(x,y,z,w,h,d,color,pitch=0,cut=0)=>part((ct*x+st*y)*scale,noseY+(ct*y-st*x)*scale,z*scale,
+    w*scale,h*scale,d*scale,color,pitch,0,close?cut*scale:0);
+  part(0,bodyY,0,width,.30*scale,.62*scale,fur,playing?-.14:0,0,close?.044*scale:0);
+  part(0,bodyY-.048*scale,.237*scale,width*.87,.234*scale,.184*scale,lightFur);
+  head(0,.002,.338,.352,.284,.284,fur,0,.032);
+  head(0,-.145,.345,.333,.06,.282,collar);
+  // Paint markings on the skull's sorting plane. Individual boxes used to
+  // disappear behind the far cheek when the companion turned sideways.
+  if(actor.y!==undefined){
+    const plane=(y,z)=>avatarPanel(actor,([u,v,w])=>[(ct*u+st*v)*scale,noseY+(ct*v-st*u)*scale,w],y,z*scale);
+    const face=plane(.002,.48);
+    if(close){
+      const bib=plane(-.145,.487);
+      bib.shape(collar,-.16,0,.16,0,.022,-.127,-.018,-.127);
+      bib.shape('#fff2ba',-.07,-.071,0,-.102,.07,-.071,0,-.118);
+      if(dog)face.shape(lightFur,-.017,.141,.017,.141,.02,.06,.049,-.023,-.049,-.023,-.02,.06);
+      else for(const x of [-.05,0,.05])face(x,.108,.026,x?.048:.069,darkFur);
+    }
+    for(const side of [-1,1]){
+      const x=side*.083;
+      if(corgi||husky)face.shape(lightFur,side*.143,-.088,side*.143,.003,side*.105,.014,
+        side*.082,husky?.085:.005,side*.03,.005,0,-.024,0,-.134,side*.118,-.134);
+      if(blink)face.shape('#281c25',x-.031,.013,x-.012,.04,x+.012,.04,x+.031,.013,x+.018,.011,x,.026,x-.018,.011);
+      else {
+        face(x,.034,dog?.054:.06,.067,'#211d22');
+        if(close){
+          face(x,.016,.035,.017,husky?'#70ceff':dog?'#945335':'#67d99a');
+          face(x-.009,.047,.02,.021,'#fffbed');
+        }
+      }
+      if(close){
+        if(dog)face(x,.096,.048,.022,lightFur);
+        if(petted)face(side*.119,-.014,.042,.021,'#ff9880');
+      }
+    }
+    if(close){
+      const muzzle=plane(-.063,dog?.586:.548);
+      muzzle.shape('#462323',-.049,.001,0,-.009,.049,.001,.034,-.019,0,-.024,-.034,-.019);
+      if(!dog)for(const side of [-1,1])for(const dy of [-.009,.013])muzzle(side*.134,dy,.131,.007,'#ffe2c0');
+      if(dog&&!returning&&!resting){
+        const dy=Math.sin(phase)*.008-(happy?.017:0);
+        muzzle.shape('#fa7975',-.022,-.014,.022,-.014,.024,-.049+dy,.015,-.062+dy,-.015,-.062+dy,-.024,-.049+dy);
+      }
     }
   }
-  const wag=leg<0?0:Math.sin(time*(dog?11:4))*(dog?.53:.21);
-  part(Math.sin(wag)*.115*scale,bodyY+(dog?.095:.16)*scale,-.417*scale,
-    (dog?.078:.059)*scale,.075*scale,(dog?.265:.32)*scale,darkFur,dog?.55:1.03,wag);
-  if(fetching&&returning)drawFetchBall(playerWorldPoint([0,noseY-.08,.64],actor));
+  if(currentMap==='mezzanine')for(const d of [-1,1])head(d*.064,-.151,.492,.105,.079,.041,d<0?'#be222e':'#e53a4d',d*.45);
+  if(window.BMCompanions?.badge(style.kind)) {
+    head(0,-.192,.512,.085,.079,.026,'#dd8f22');
+    head(0,-.189,.53,.054,.052,.014,'#ffeb72');
+  }
+  head(0,-.063,.495,.218,.115,dog?.182:.106,lightFur,0,.018);
+  head(0,-.03,dog?.593:.556,dog?.082:.046,dog?.053:.032,.037,dog?'#211c20':'#ba5959');
+  for(const side of [-1,1]) {
+    const flick=happy||speed?Math.sin(phase+side)*.024:Math.sin(time*5+side)*.009;
+    if(corgi||husky||!dog){
+      const w=corgi?.134:.103,h=corgi?.17:husky?.146:.118,x=side*.114,y=.102+flick;
+      const coat=dog?darkFur:fur;
+      head(x,y+h*.31,.333,w,h*.68,.102,coat);
+      head(x+side*.01,y+h*.77,.333,w*.64,h*.48,.087,coat);
+      if(close){
+        head(x+side*.014,y+h,.333,w*.35,.034,.067,coat);
+        head(x,y+h*.406,.388,w*.57,h*.47,.012,husky?'#fccfb0':'#ffad91');
+        head(x+side*.009,y+h*.701,.387,w*.25,h*.19,.012,husky?'#fccfb0':'#ffad91');
+      }
+    }else{
+      head(side*.177,.048+flick,.328,.094,.181,.148,darkFur,.23+flick*8);
+      if(close)head(side*.186,-.044+flick,.308,.081,.071,.118,darkFur,.23+flick*8);
+    }
+    for(const end of [-1,1]) {
+      const wave=side===1&&end===1?lift:0;
+      const cycle=phase+side*end*Math.PI/2;
+      const stride=wave?-2.35*wave:speed?Math.sin(cycle)*.54:playing&&end===1?-.30:0;
+      const hip=(.245+bouncing-(resting?.044:0)+wave*.09)*scale;
+      const foot=side*width*.33;
+      const z=end*.215*scale;
+      const pawY=wave?hip-.191*scale*Math.cos(stride):scale*(.0405+(speed?.076*Math.max(0,Math.cos(cycle))**2:0));
+      const dz=-.191*scale*Math.sin(stride);
+      part(foot,(hip+pawY)/2,z+dz/2,.095*scale,Math.hypot(hip-pawY,dz),.103*scale,fur,Math.atan2(-dz,hip-pawY));
+      part(foot,pawY,z+dz+.021*scale,.105*scale,.081*scale,.128*scale,lightFur);
+    }
+  }
+  const wag=Math.sin(time*(happy?16:dog?10:4))*(resting?.06:happy?.79:dog?.53:.27);
+  const tailPitch=dog?.71:1.03,tailLength=(dog?.25:.332)*scale;
+  const tuft=(distance,length,color)=>{
+    const horizontal=distance*Math.cos(tailPitch);
+    part(Math.sin(wag)*horizontal,bodyY+.092*scale+distance*Math.sin(tailPitch),-.271*scale-Math.cos(wag)*horizontal,
+      (dog?.094:.067)*scale,(dog?.094:.067)*scale,length,color,tailPitch,-wag);
+  };
+  tuft(tailLength*.5,tailLength,dog?fur:darkFur);
+  if(close)tuft(tailLength+.039*scale,.081*scale,lightFur);
+  if(fetching&&returning)drawFetchBall(playerWorldPoint([0,noseY-.08*scale,.64*scale],actor));
   if(playing&&!petted) {
     const toyX=Math.sin(time*6)*.13*scale, toyY=(.054+Math.abs(Math.sin(time*9))*.038)*scale;
     part(toyX,toyY,.64*scale,.108*scale,.108*scale,.108*scale,dog?"#d69055":"#6eaeb0",time*2);
@@ -2766,11 +3219,13 @@ function drawFetchBall([x,y,z]) {
   }
 }
 function drawWarehouseCharacters(characters,camera) {
+  window.BMCompanions?.drawHelper(camera);
   for(const actor of characters) {
-    const part=characterPart(actor);
+    const part=characterPart(actor,camera);
     if(actor.style.kind==="worker")drawWarehouseWorker(actor,part);
     else drawWarehousePet(actor,part);
-    drawCharacterNameTag(actor,camera);
+    const name=window.BMCompanions?.name(actor.style.kind);
+    drawCharacterNameTag(name?{...actor,style:{...actor.style,name}}:actor,camera);
   }
   if(dogFetch&&!reducedMotion.matches) {
     const {pose,to,launch,start,windup,travel}=dogFetch;
@@ -2801,6 +3256,7 @@ function drawHandScanner(ctx,readout,order,ready) {
   ctx.fillStyle=grade?"#c7d9b8":"#65715b";ctx.fillRect(-13,-78,21,9);
   ctx.fillStyle="#65715b";ctx.fillRect(-23,-62,39,5);
   ctx.fillStyle=ready?"#d7f479":"#5f704e";ctx.fillRect(13,-79,5,4);
+  if(ready){ctx.fillStyle='#174f36';ctx.fillRect(-23,-94,40,3);ctx.fillStyle='#caff8d';ctx.fillRect(-22,-93,38,1)}
   for(let x=-23;x<=14;x+=5)ctx.fillRect(x,-52,2,5);
   ctx.save();
   ctx.translate(28,-52);ctx.rotate(.33);ctx.scale(.69,.69);
@@ -3081,18 +3537,20 @@ function drawMaterial(face,pos,focal,axes,floor,strength) {
   ctx.drawImage(image,0,0);
   ctx.restore();
 }
+const sceneQueue=[];
 function drawScene(now=performance.now(),characters=visibleCharacters(characterTime),camera=gameCamera()) {
   const focal=cameraFocalLength(camera);
   const toCamera=point=>projectFromCamera(point,camera);
-  const quality=renderMode==='low'?2:renderMode==='performance'||autoScale<.88?1:0;
+  const quality=renderMode==='low'||(renderMode==='auto'&&autoScale<=.71)?2:
+    renderMode==='performance'||renderMode==='medium'||renderMode==='auto'&&autoScale<.88?1:0;
   const lightPose=light&&camera.third?buildCameraPose(player.x,eyeHeight(),player.z,player.yaw,player.pitch):null;
-  const visible=[];
+  const visible=sceneQueue;visible.length=0;
   ctx.fillStyle="#171f19";
   ctx.fillRect(0,0,width,height);
   faces.length=staticFaces;
   const decorDark=outage||annexRowsOnline(now)<annexRowCount;
   const environment=(active?window.BMAtmosphere?.(currentMap,decorDark):null)??{lights:true,train:true,theme:'night',event:'none'};
-  decorations.animate(currentMap,characterTime,{...environment,...floorOptions,dark:decorDark,low:renderMode!=='auto'||autoScale<.8});
+  decorations.animate(currentMap,characterTime,{...environment,...floorOptions,dark:decorDark,low:quality>0});
   displayTargets.length=0;
   if(freePlay&&!decorDark)BMObjects(dailyMaps.indexOf(currentMap),characterTime,dockStation,{plate,carton,surface,ctx},registerDisplay);
   terminalReceiptMesh(now,camera);
@@ -3102,15 +3560,15 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
   dispatchMesh(now);
   drawWarehouseCharacters(characters,camera);
   const playerPose=camera.third||held?.id==="parcel"||parcelHandoff?playerActionPose(now):null;
-  if(camera.third)drawLocalPlayer(playerPose);
-  const shadows=sceneMovingShadows(characters,playerPose,camera.third,now);
+  if(camera.third)drawLocalPlayer(playerPose,camera);
+  const shadows=optics.shadows?sceneMovingShadows(characters,playerPose,camera.third,now):[];
   const annexOnline=annexRowsOnline(now), warehouseDark=outage&&currentMap!=="power-annex";
-  const darkTint=[13,5,1], litTint=[4,8,10];
-  const materialLighting=renderMode==="auto"&&autoScale>=.78&&width>=680;
+  const darkTint=[13,5,1], litTint=currentMap==='power-annex'?[5,2,38]:currentMap==='mezzanine'?[20,6,1]:currentMap==='warehouse'?[10,8,1]:[4,8,10];
+  const materialLighting=quality===0&&width>=620;
   // A smaller texture range keeps browser fill work bounded at lower resolutions.
-  const textureRange=renderMode==="low"?0:materialLighting?8:4.6;
+  const textureRange=renderMode==='low'||!optics.print?0:(materialLighting?8:quality===2?3.8:4.6)*optics.range/100;
   const detailedTextures=materialLighting&&autoScale>=.9;
-  let floorBudget=detailedTextures?7:3, objectBudget=detailedTextures?15:5;
+  let floorBudget=detailedTextures?7:quality===2?1:3, objectBudget=detailedTextures?15:quality===2?2:5;
   let floorCutoff=textureRange, objectCutoff=textureRange;
   const {cy,sy,cp,sp}=camera;
   const textureAxes=[[cy,-sy*sp,sy*cp],[0,cp,sp],[-sy,-cy*sp,cy*cp]];
@@ -3141,18 +3599,19 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
       if(dark)ctx.globalAlpha=1;
       continue;
     }
-    const tint=dark?darkTint:currentMap==='power-annex'?[5,2,38]:currentMap==='mezzanine'?[20,6,1]:currentMap==='warehouse'?[10,8,1]:litTint;
+    const tint=dark?darkTint:litTint;
     const fixtureLight=face.fixtureLight??fixtureLevel(face.center);
     const [lx,ly,lz]=lightPose?projectFromCamera(face.center,lightPose):pos;
     const beam=light&&lz>0?Math.max(0,1-Math.hypot(lx/lz,ly/lz)*beamWidth)/(1+lz*beamFalloff):0;
     const ambient=dark?(annexDark?.235:.35):currentMap==='power-annex'?.46:.66;
-    const intensity=ambient+fixtureLight*(dark?.12:.63)+ny*.16+nx*.055-nz*.05+beam*beamOutput-(face.contactShade??0)*(dark?.4:1);
+    const bounce=dark||!optics.light?0:face.indirect??0;
+    const intensity=ambient+bounce+fixtureLight*(dark?.12:.63)+ny*.16+nx*.055-nz*.05+beam*beamOutput-(face.contactShade??0)*(dark?.4:1);
     const lum=face.playerAvatar?Math.min(1.12,intensity):intensity;
     const fog=clamp((Math.max(0,pos[2])-2)*(dark?.033:.021),0,.73);
     const lit=face.emissive||(face.glow&&(!dark||(!face.lamp&&!annexDark)));
     polygon(points);
     ctx.fillStyle=shade(face.color,fog,lit?Math.max(.96,lum):lum,tint);
-    if(materialLighting&&!dark&&full&&face.lightRamp&&pos[2]<18) {
+    if(materialLighting&&!dark&&full&&face.lightRamp&&pos[2]<(face.material?textureRange:18)) {
       const {start,end,range}=face.lightRamp;
       const a=points[start], b=points[end];
       if(Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1])>32) {
@@ -3163,7 +3622,17 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
         ctx.fillStyle=ramp;
       }
     }
-    if(face.source&&lit&&pos[2]<(quality===0?9:5)) {
+    if(face.windowPane&&!dark){
+      const daylight=!['night','midnight'].includes(environment.theme);
+      ctx.fillStyle=daylight?'#bbdede':'#43667c';
+      if(full){
+        const pane=ctx.createLinearGradient(0,points[0][1],0,points[3][1]);
+        pane.addColorStop(0,daylight?'#fff0be':'#cca665');
+        pane.addColorStop(.38,daylight?'#c4e4e1':'#537288');pane.addColorStop(1,daylight?'#70a9bc':'#152a43');
+        ctx.fillStyle=pane;
+      }
+    }
+    if(face.source&&lit&&quality!==2&&pos[2]<(quality===0?9:5)) {
       ctx.shadowColor="#ffe8bd";ctx.shadowBlur=clamp(75/pos[2],2,12);
     }
     ctx.fill();
@@ -3174,6 +3643,12 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
       const fade=clamp((cutoff-pos[2])/(floor?.9:.72),0,1);
       if(fade>.04)drawMaterial(face,pos,focal,textureAxes,floor,fade*(dark?.39:floor?.85:1));
     }
+    if(face.shadowReceiver&&full&&!dark&&quality===0&&optics.glints&&fixtureLight>.72&&pos[2]<9){
+      const [a,b]=points,spot=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+      spot.addColorStop(0,'#ffe9ce00');spot.addColorStop(.5,currentMap==='power-annex'?'#88e5ff22':'#ffeccd24');spot.addColorStop(1,'#ffe9ce00');
+      ctx.fillStyle=spot;ctx.fill();
+    }
+    if(full&&face.stockPrint!==undefined&&pos[2]<textureRange)BMEdition.print(ctx,face,points,!dark);
     if(face.shadowReceiver&&shadows.length)drawMovingShadows(face,shadows,toCamera,focal,textureAxes,dark);
     if((face.edges||face.seam)&&pos[2]<(quality===0?7:quality===1?5:3.5)) {
       ctx.strokeStyle=shade(face.color,fog,lum*(face.seam?.89:.80),tint);
@@ -3211,7 +3686,7 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
   }
 }
 function resizeScene() {
-  const ratio=renderModes[renderMode]??Math.min(devicePixelRatio||1,1.4)*autoScale;
+  const ratio=(renderModes[renderMode]??Math.min(devicePixelRatio||1,1.4)*autoScale)*optics.scale/100;
   const nextWidth=Math.max(1,Math.floor(canvas.clientWidth*ratio));
   const nextHeight=Math.max(1,Math.floor(canvas.clientHeight*ratio));
   if(nextWidth===width&&nextHeight===height&&canvas.width===width&&canvas.height===height)return;
@@ -3741,6 +4216,26 @@ function updateBelt() {
   byId("held-actions").hidden=!active||ended||!held;
   byId("turn-item").disabled=!fitsInCarton(held)||dimensions(held)[0]===dimensions(held)[1];
 }
+// Simulation weights (grams), independent of prices and puzzle geometry.
+const productMass={case:830,chalk:28,glove:42,set:2700,care:310,cue:540,tips:25,brush:155,rack:220,cloth:560,bridge:95,bumper:410};
+const scaleReadout=document.createElement('div');
+scaleReadout.id='scale-readout';
+byId('pack-check').after(scaleReadout);
+window.addEventListener('bm-career',({detail})=>{
+  byId('rank-strip').textContent='Lv '+detail.level+' · '+detail.xp+' XP';
+});
+function renderShiftTrack(stage){
+  byId('shift-track').querySelectorAll('span').forEach((el,i)=>{
+    if(i===stage)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+    el.classList.toggle('past',i<stage);
+  });
+  scaleReadout.hidden=!pack;
+  if(pack){
+    const grams=180+pack.parts.reduce((n,item)=>n+(productMass[item.id]??45)+(item.wrapped?12:0),0);
+    const area=pack.parts.reduce((n,item)=>n+(products[item.id]?.w??1)*(products[item.id]?.h??1),0);
+    scaleReadout.textContent='Scale · '+(grams/1000).toFixed(3)+' kg · '+area+' cells used';
+  }
+}
 function updateDashboard() {
   const quota=training?trainingOrders.length:shiftTiers.length;
   const showingShift=active||Boolean(parcelHandoff?.showResult);
@@ -3755,10 +4250,10 @@ function updateDashboard() {
   byId("view").classList.toggle("live",active&&!ended);
   byId("view").classList.toggle("training",training&&active&&!ended);
   const locationName=warehouseMaps[currentMap].name;
-  byId("shift-name").textContent=dailyChallenge?locationName+" / Daily Manifest":
+  byId("shift-name").textContent=contract?locationName+' / '+contract.name:dailyChallenge?locationName+" / Daily Manifest":
     training?locationName+" / Training shift":freePlay?locationName+" / Free Play":active||ended?
     locationName+" / Timed shift "+shiftNumber:locationName+" / Night shift";
-  byId("pause-note").textContent=careerRun()||dailyChallenge?"The clock is stopped.":"Resume whenever you’re ready.";
+  byId("pause-note").textContent=careerRun()||dailyChallenge||contract?.id==='rush'?"The clock is stopped.":"Resume whenever you’re ready.";
   byId("count").innerHTML=String(orderIndex).padStart(2,"0")+" <i>/ 0"+quota+"</i>";
   byId("ticket-panel").classList.toggle("has-order",Boolean(ticket));
   byId("ticket-panel").classList.toggle("receiving-ticket",Boolean(takingReceipt));
@@ -3769,6 +4264,10 @@ function updateDashboard() {
     printedReceipt?"Interact at the printer to see the parcel’s items.":
     active&&(careerRun()||dailyChallenge)?"Next: "+shiftTiers[orderIndex].name+" · Print the ticket at the terminal.":"Use the green terminal to print an order.";
   const special=byId("special-ticket");
+  giftField.hidden=ticket?.special!=='gift'||ended;
+  if(giftTicket!==ticket){giftMessage.value='';giftTicket=ticket;}
+  giftMessage.readOnly=Boolean(pack?.note||pack?.sealed);
+  giftField.firstChild.textContent=pack?.note?'Enclosed gift note':'Gift message · optional';
   special.hidden=!ticket?.special;
   special.replaceChildren();
   if(ticket?.special) {
@@ -3795,6 +4294,7 @@ function updateDashboard() {
     const check=document.createElement("b");check.textContent=picked===needed?"✓":"○";
     const name=document.createElement("span");name.textContent=product.name;
     const details=document.createElement("small");details.textContent=picked+"/"+needed+" picked"+(boxed?" · "+boxed+" packed":"")+(product.fragile?" · Fragile":"");
+    details.textContent+=' · '+product.w+'×'+product.h+' · '+productMass[id]+' g';
     const bin=document.createElement("span");bin.className="bin";bin.textContent=product.code;
     name.append(details);row.append(check,name,bin);list.append(row);
   }
@@ -3818,6 +4318,7 @@ function updateDashboard() {
   recapPhase=!ticket?"picking":(ticket.groups?closedCartons.length===cartonQuantity():packed||pack?.lifted)?
     "shipping":missing().length?"picking":"packing";
   const stage=recapPhase==="shipping"?3:recapPhase==="packing"?2:ticket?1:0;
+  renderShiftTrack(stage);
   [...byId("stages").children].forEach((item,i)=>{
     item.classList.toggle("current",active&&!ended&&i===stage);
     item.classList.toggle("done",ended?orderIndex===quota:i<stage);
@@ -3850,8 +4351,8 @@ function buildClock() {
   const seconds=Math.ceil(Math.max(0,remaining));
   const countingDown=typeof shiftReady==="number";
   const label=countingDown?"Ready · "+Math.ceil(shiftReady):
-    dailyChallenge?shortTime(Math.floor(dailyElapsed/1000)):careerRun()?shortTime(seconds):"Untimed";
-  const mode=dailyChallenge?"Elapsed time":!careerRun()?"Shift mode":
+    dailyChallenge?shortTime(Math.floor(dailyElapsed/1000)):careerRun()||contract?.id==='rush'?shortTime(seconds):"Untimed";
+  const mode=dailyChallenge?"Elapsed time":!careerRun()&&contract?.id!=='rush'?"Shift mode":
     countingDown?"Read your ticket":shiftReady==="ticket"?"Starts after ticket":"Time left";
   const timeLabel=byId("time-label");
   if(timeLabel.textContent!==mode)timeLabel.textContent=mode;
@@ -3911,6 +4412,7 @@ function publishDispatchScan() {
     }
   }
   if(scan.notice)announce(scan.notice);
+  globalThis.BMCompanions?.celebrate();
   playEffect("ship");
   if(scan.pay)playEffect("credits");
   if(scan.finalParcel)playEffect("victory");
@@ -3934,10 +4436,13 @@ function updateAudioButtons() {
 window.bmGameAudio={
   settings:audioSettings,refresh:updateAudioButtons,
   state(){
-    const urgent=active&&careerRun()&&remaining<=30;
+    const urgent=active&&(careerRun()||contract?.id==='rush')&&remaining<=30;
     const score=!active?shiftMusic.menu:training?shiftMusic.training:urgent?shiftMusic.countdown:
       dogFetch?shiftMusic.fetch:shiftMusic[currentMap];
-    return {playing:active&&!menuOpen(),outage,score:poolDialog.open?null:score};
+    const dx=dockStation.x-player.x,dz=dockStation.z-player.z;
+    const distance=Math.hypot(dx,dz);
+    const dockPan=(dx*Math.cos(player.yaw)-dz*Math.sin(player.yaw))/Math.max(2,distance);
+    return {playing:active&&!menuOpen(),outage,score:poolDialog.open?null:score,dockPan,distance};
   }
 };
 function saveAudioSettings(){window.bmMixer?.save()}
@@ -3956,13 +4461,15 @@ function toggleLight() {
   if(outage)updateOrderCue();
   playEffect("switch");
 }
-function resetShift(clockIn,practice=false,untimed=false,daily=null,replay=null) {
+function resetShift(clockIn,practice=false,untimed=false,daily=null,replay=null,challenge=null) {
+  contract=challenge?{id:challenge.id,name:challenge.name,visited:new Set()}:null;
+  window.BMProgress?.reset?.();
   document.body.dataset.playing=String(clockIn);
   Object.assign(floorOptions,{lights:true,globe:false,train:true});displayTargets.length=0;
   closeParcelInspection();
   clearHeldInputs();active=clockIn;training=practice;freePlay=clockIn&&!practice&&untimed;ended=false;
   dailyChallenge=clockIn?daily:null;dailyElapsed=0;clockLabel="";
-  shiftReady=clockIn&&careerRun()?"ticket":null;
+  shiftReady=clockIn&&(careerRun()||contract?.id==='rush')?"ticket":null;
   recapTimes={picking:0,packing:0,shipping:0};accuracyErrors=0;
   orderCueKey="";orderCueUntil=0;
   characterTime=0;
@@ -3977,7 +4484,7 @@ function resetShift(clockIn,practice=false,untimed=false,daily=null,replay=null)
   loadCareer();
   const key=replay?.map??dailyChallenge?.map??(freePlay?(freePlayMap||chosenMap):clockIn&&!practice&&mapUnlocked(chosenMap)?chosenMap:"warehouse");
   setWarehouse(key);
-  for(const actor of warehouseCharacters){actor.petting=null;actor.delay=0;}
+  for(const actor of warehouseCharacters){actor.petting=null;actor.delay=0;actor.command=null;}
   dogFetch=null;petFocus=null;playerPetAction=null;workerShipping=false;
   byId("pet-animal").hidden=true;byId("fetch-dog").hidden=true;
   Object.assign(player,warehouseMaps[key].spawn,{y:0,pitch:0});lastFloorCue="";
@@ -3995,6 +4502,8 @@ function resetShift(clockIn,practice=false,untimed=false,daily=null,replay=null)
     if(freePlay)orders=orders.map(order=>({...order,rush:undefined,lightsOut:false,note:"Free Play · "+order.items.length+" items"}));
   }
   score=0;mistakes=0;outage=false;remaining=shiftRules(shiftNumber).seconds;printedAt=0;rushBonuses=0;walk=0;bob=0;target=null;
+  if(contract&&!replay)orders=contractOrders(contract.id,orders);
+  if(contract?.id==='rush')remaining=540;
   playerStride=playerRunBlend=0;
   printedReceipt=null;
   takingReceipt=null;
@@ -4013,7 +4522,7 @@ function resetShift(clockIn,practice=false,untimed=false,daily=null,replay=null)
 }
 function retryCurrentShift() {
   const replay={map:currentMap,number:shiftNumber,orders:orders.map(({outageTriggered,...order})=>order)};
-  resetShift(true,training,freePlay,dailyChallenge,replay);
+  resetShift(true,training,freePlay,dailyChallenge,replay,contract);
 }
 function returnToShiftPicker() {
   resetShift(false);
@@ -4070,7 +4579,7 @@ function renderShiftRecap(completed) {
   byId("recap-accuracy").textContent=checks?dailyAccuracy(attempt):"—";
   byId("recap-errors").textContent=checks?errors+" "+(errors===1?"error":"errors")+" · Stock and packing":"No stock or packing attempts";
   const warehouse=warehouseMaps[currentMap].name;
-  const scope=dailyChallenge?dailyChallenge.date+" UTC · "+warehouse:
+  const scope=contract?contract.name+' · '+warehouse:dailyChallenge?dailyChallenge.date+" UTC · "+warehouse:
     training?"Training shift":freePlay?"Free Play · "+warehouse:"Timed shift "+shiftNumber+" · "+warehouse;
   const key=shiftRecordKey();
   byId("recap-record-scope").textContent=scope+(completed?"":" · Records count completed runs.");
@@ -4108,6 +4617,7 @@ function finishShift() {
   byId("payout").hidden=!careerRun();
   byId("recap-best-score").hidden=!careerRun();
   renderShiftRecap(completed);
+  window.BMProgress?.finish?.(completed);
   if(dailyChallenge) {
     byId("result-title").textContent="Daily Manifest complete";
     byId("report").textContent=orderIndex+" / "+orders.length+" orders shipped.";
@@ -4121,8 +4631,10 @@ function finishShift() {
     return;
   }
   if(freePlay) {
-    byId("result-title").textContent="Free Play complete";
+    const met=completed&&(contract?.id!=='precision'||!accuracyErrors)&&(contract?.id!=='pets'||contract.visited.size===2);
+    byId("result-title").textContent=contract?contract.name+(met?' · Target met':' · Target missed'):"Free Play complete";
     byId("report").textContent=orderIndex+" parcels shipped at "+warehouseMaps[currentMap].name+".";
+    if(contract?.id==='pets')byId('report').textContent+=' Friends greeted: '+contract.visited.size+'/2.';
     showShiftResult();
     return;
   }
@@ -4370,7 +4882,7 @@ function benchAction() {
   }
   if(held?.id==="gift-note") {
     if(ticket.special!=="gift"||pack.note)return "This carton does not need a gift note.";
-    release(held);pack.note=true;selectBenchItem();
+    release(held);pack.note=true;pack.message=giftMessage.value.trim();selectBenchItem();
     announce("Gift note placed inside the carton.");playEffect("label");
     return;
   }
@@ -4442,6 +4954,7 @@ function triggerOutage() {
   playEffect("outage");
 }
 function recordAccuracyError(wrongStock=false) {
+  window.BMProgress?.error?.();
   accuracyErrors++;
   if(dailyChallenge||(wrongStock&&careerRun()))mistakes++;
 }
@@ -4481,6 +4994,9 @@ function shipHeldParcel(station) {
   confirmDispatch(station,ticket.groups?"Club order shipped":tested?"Parcel shipped · +"+parcelTestBonus+" cr test bonus":"Parcel shipped",lastParcel,
     lastParcel?"":freePlay||dailyChallenge?"Parcel dispatched. Return to the terminal for the next order.":
       "Parcel dispatched · +"+pay+" cr"+(rushBonus?" with rush bonus. ":". ")+shiftTiers[orderIndex+1].name+" order next.",pay);
+  window.BMProgress?.ship?.({cartons:ticket.groups?closedCartons:[pack],products,dimensions,
+    rush:ticket.rush, rushBonus, special:ticket.special, timed:careerRun()||Boolean(dailyChallenge),
+    elapsed:recapTimes.picking+recapTimes.packing+recapTimes.shipping});
   outage=false;
   orderIndex++;ticket=null;cargo=[];drops=[];pack=null;packed=false;held=null;closedCartons=[];scannedCartons=0;
   takingReceipt=null;
@@ -4502,12 +5018,40 @@ function aimedDecoration(){
   }
   return best;
 }
+// A separate room keeps the shift (including in-flight cartons and time) intact.
+const cornerEntry=byId('corner-enter');
+let visitDialog=null;
+function atCorner(){return currentMap==='warehouse'&&player.z>19.5&&Math.abs(player.x+6.74)<1.08&&Math.cos(player.yaw)>.64}
+async function visitCorner(){
+  if(visitDialog||!window.BMCompanions||active&&currentMap!=='warehouse')return;
+  const dialog=document.createElement('dialog');visitDialog=dialog;
+  dialog.id='corner-room';dialog.setAttribute('aria-label','Warehouse 07 Pet Corner');
+  dialog.textContent='Opening Pet Corner…';document.body.append(dialog);
+  let dispose;
+  dialog.addEventListener('close',()=>{dispose?.();dialog.remove();visitDialog=null;clearHeldInputs()},{once:true});
+  openDialog(dialog);enableAudio();
+  const exit=()=>dialog.close();
+  try{
+    const {mount}=await import('./bilmagic-media/studio/visit.js');
+    if(!dialog.open)return;
+    const pets=window.BMCompanions;
+    dispose=mount(dialog,{id:playerCharacter,look:characterLook(),breed:pets.dog(),name:pets.name('dog'),badge:pets.badge('dog'),
+      reduced:reducedMotion.matches,preset:renderMode,unlocked:pets.highFiveReady(),hit(){playEffect('pet-dog');pets.bond('dog','High five')},exit});
+  }catch(error){
+    console.warn('Pet Corner unavailable',error);
+    dialog.innerHTML='<p>Pet Corner needs WebGL 2 and a local web server. Your shift is unchanged.</p><button class="button">Return</button>';
+    dialog.querySelector('button').onclick=exit;
+  }
+}
+byId('corner-open').addEventListener('click',visitCorner);
+cornerEntry.addEventListener('click',()=>{if(active&&!ended&&!menuOpen()&&atCorner())visitCorner()});
 function use() {
   if(!active||ended||menuOpen()) return;
   if(readingFirstOrder())return;
   const station=findTarget();
   const reject=message=>{announce(message,true);playEffect("error");};
   if(!station){
+    if(atCorner()){visitCorner();return}
     if(interactWithPet())return;
     const item=aimedDecoration();
     if(!item){reject("Move closer and face a station, bin, or dropped item.");return}
@@ -4668,22 +5212,29 @@ function move(dt) {
   if(zFloor!==null){player.z=nextZ;player.y=zFloor;}else movingZ=0;
   const pace=Math.hypot(movingX,movingZ);
   playerRunBlend=lerp(playerRunBlend,sprinting&&(front||strafe)&&pace>.15?1:0,1-Math.exp(-dt*11));
-  playerStride=(playerStride+dt*pace*Math.PI*2/lerp(2.45,2.72,playerRunBlend))%(Math.PI*2);
+  playerStride=(playerStride+dt*pace*Math.PI*2/lerp(1.76,2.2,playerRunBlend))%(Math.PI*2);
   walk+=dt*pace*3.6;
-  bob=reducedMotion.matches?0:Math.sin(walk)*Math.min(.018,pace*.0042);
+  bob=reducedMotion.matches?0:Math.sin(walk)*Math.min(.018,pace*.0042)*optics.bob/100;
 }
+// Canvas submission may finish quickly even while the compositor drops frames.
+// Count moving frames separately: a stationary actor loop intentionally runs at 30 Hz or less.
+let sampleX,sampleZ,samplePitch,sampleYaw,movingFrames=0;
 function recordFrame(now,cost) {
   const last=renderedFrames.at(-1);
   if(last===undefined||now-last>300) {
-    renderedFrames.length=0;frameCosts=cost;scaleCheckedAt=now;
+    renderedFrames.length=0;frameCosts=cost;scaleCheckedAt=now;movingFrames=0;
   } else frameCosts=lerp(frameCosts,cost,.065);
+  if(player.x!==sampleX||player.z!==sampleZ||player.yaw!==sampleYaw||player.pitch!==samplePitch)movingFrames++;
+  sampleX=player.x;sampleZ=player.z;sampleYaw=player.yaw;samplePitch=player.pitch;
   renderedFrames.push(now);
   while(renderedFrames.length>2&&now-renderedFrames[1]>=1000)renderedFrames.shift();
   if(renderMode!=="auto"||now-scaleCheckedAt<1300||renderedFrames.length<6)return;
   scaleCheckedAt=now;
   const rate=(renderedFrames.length-1)*1000/(now-renderedFrames[0]);
   const target=fpsLimit==="30"?30:60;
-  const busy=frameCosts>11.5*60/target||(rate<target*53/60&&frameCosts>4.5);
+  const panning=movingFrames>renderedFrames.length*.75;
+  movingFrames=0;
+  const busy=frameCosts>11.5*60/target||(rate<target*53/60&&(frameCosts>4.5||panning));
   const spare=frameCosts<5&&rate>=target*58/60;
   const nextScale=busy?Math.max(.70,autoScale-.10):spare?Math.min(1,autoScale+.05):autoScale;
   if(nextScale!==autoScale){autoScale=nextScale;resizeScene();}
@@ -4700,12 +5251,15 @@ function updateFps(now) {
 function frame(now) {
   const elapsed=lastFrame?(now-lastFrame)/1000:0;
   lastFrame=now;
+  if(visitDialog?.open){requestAnimationFrame(frame);return}
+  const showCorner=active&&!ended&&atCorner()&&!readingFirstOrder()&&!findTarget();
+  if(cornerEntry.hidden===showCorner)cornerEntry.hidden=!showCorner;
   if(!active&&Date.now()>=pickerDayExpires)updateShiftPicker();
   const playing=active&&!ended&&!menuOpen()&&!document.hidden;
   if(playing) {
     const footstep=Math.floor(walk/Math.PI);
     const preparing=shiftReady!==null;
-    const clockRunning=careerRun()&&!preparing;
+    const clockRunning=(careerRun()||contract?.id==='rush')&&!preparing;
     const activeSeconds=clockRunning?Math.min(elapsed,Math.max(0,remaining)):elapsed;
     if(!preparing)recapTimes[recapPhase]+=activeSeconds*1000;
     if(!reducedMotion.matches)characterTime+=Math.min(activeSeconds,.12);
@@ -4726,7 +5280,7 @@ function frame(now) {
         announce("Shift started. Head to the first bin on your ticket.");
       }
     }
-    if(Math.floor(walk/Math.PI)!==footstep)playEffect("foot");
+    if(Math.floor(walk/Math.PI)!==footstep)playEffect(currentMap==='mezzanine'&&player.y>.05?'foot-metal':'foot');
   } else if(active&&careerRun()&&shiftReady===null&&parcelInspection&&byId("parcel-test-dialog").open&&!document.hidden) {
     const elapsedTest=Math.min(elapsed,Math.max(0,remaining));
     recapTimes.shipping+=elapsedTest*1000;
@@ -4830,7 +5384,7 @@ function frame(now) {
   const actorFrame=Math.floor(characterTime*30);
   const characters=visibleCharacters(actorFrame/30);
   const actorPaint=!reducedMotion.matches&&active?(characters.length||dogFetch||playerPetAction?actorFrame:Math.floor(actorFrame/3)):0;
-  const paint=[player.x,player.y,player.z,player.yaw,player.pitch,bob,camera.third,camera.third?playerRunBlend.toFixed(3):0,
+  const paint=[player.x,player.y,player.z,player.yaw,player.pitch,bob,camera.third,camera.third?Math.round(followClear*2000):0,camera.third?playerRunBlend.toFixed(3):0,
      active,ended,light,outage,held?.id,held?.rotated,heldMotion,next?.type,next?.id,ticket?.id,
       printedReceipt?.startedAt,takingReceipt?.began,productMotion?.startedAt,playerPetAction?.startedAt,parcelLift?.startedAt,parcelHandoff?.startedAt,
      dispatchScan?.startedAt,motionTime,annexOnline,reducedMotion.matches,actorPaint].join("|");
@@ -4994,6 +5548,20 @@ function cycleHeld() {
 }
 const shiftActions={interact:use,flashlight:toggleLight,cycle:cycleHeld,drop:dropHeld,rotate:rotateHeld,
   map:toggleWarehouseMap,pause:()=>openDialog(byId("pause-dialog"))};
+// The draft belongs to this ticket only. Do not store free text in player saves.
+let giftTicket=null;
+const giftField=document.createElement('label'),giftMessage=document.createElement('input');
+giftField.hidden=true;giftField.id='gift-field';giftMessage.id='gift-message';
+giftMessage.maxLength=72;giftMessage.autocomplete='off';giftMessage.placeholder='Enjoy your gift!';
+giftField.append('Gift message · optional',giftMessage);
+byId('special-ticket').after(giftField);
+giftMessage.onfocus=()=>keys.clear();
+giftMessage.onkeydown=event=>{
+  event.stopPropagation();
+  if(!event.isComposing&&(event.key==='Enter'||event.key==='Escape')){
+    event.preventDefault();canvas.focus({preventScroll:true});
+  }
+};
 document.addEventListener("keydown",event=>{
   if(event.defaultPrevented||menuOpen()||event.ctrlKey||event.metaKey||event.altKey) return;
   const action=actionForKey.get(normalizeCode(event.code));
@@ -5065,6 +5633,7 @@ byId("exit-game").addEventListener("click",()=>openDialog(byId("exit-game-dialog
 byId("menu").addEventListener("click",()=>{
   byId("menu-launch").hidden=active;
   byId("menu-resume").hidden=!active;
+  byId('corner-open').hidden=active&&currentMap!=='warehouse';
   openDialog(byId("game-menu"));
   enableAudio();
 });
@@ -5092,6 +5661,8 @@ const characterDialog=byId("character-dialog");
 const characterStatus=byId("character-status");
 let characterWaveFrame=0;
 function resetWardrobePreview() {
+  const colors=lockerColors();
+  for(const [key,id] of Object.entries(lockerFields))byId('locker-'+id).value=colors[key]||'';
   wardrobePreview={...career.wardrobe?.looks[playerCharacter]};
   characterStatus.textContent="";
   renderWardrobe();
@@ -5124,12 +5695,21 @@ function renderWardrobe() {
 async function equipWardrobeItem(slot) {
   const character=playerCharacter,selected=wardrobePreview[slot]||"standard";
   const item=wardrobeCatalog[slot][selected];
+  const purchase=item&&!career.wardrobe?.unlocked.includes(selected);
+  if(purchase){
+    const dialog=byId('confirm-look');
+    byId('look-price').textContent=`Spend ${item.price} credits on ${item.name} for ${playerCharacters[character].name}? All characters can wear it.`;
+    dialog.returnValue='';openDialog(dialog);
+    await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+    if(dialog.returnValue!=='buy')return;
+  }
   const saveLook=()=>{
     if(!characterDialog.open||character!==playerCharacter||selected!==(wardrobePreview[slot]||"standard"))return;
     loadCareer();
     const {unlocked,looks}=career.wardrobe||emptyWardrobe;
     if((looks[character]?.[slot]||"standard")===selected){renderWardrobe();return;}
     const price=item&&!unlocked.includes(selected)?item.price:0;
+    if(price&&!purchase){renderWardrobe();return;}
     if(career.credits<price) {
       characterStatus.textContent="You need "+(price-career.credits)+" more credits.";
       renderWardrobe();return;
@@ -5180,6 +5760,23 @@ for(const slot of Object.keys(wardrobeCatalog)) {
   characterDialog.querySelector('[data-wardrobe-equip="'+slot+'"]').addEventListener("click",()=>equipWardrobeItem(slot));
 }
 byId("character-turn").addEventListener("input",()=>drawCharacterPreview());
+byId('locker-zoom').oninput=()=>drawCharacterPreview();
+for(const id of Object.values(lockerFields))byId('locker-'+id).onchange=()=>{
+  locker.looks[playerCharacter]=Object.fromEntries(Object.entries(lockerFields).map(([k,s])=>[k,byId('locker-'+s).value]));
+  playerAppearance=characterLook();drawCharacterPreview();previousPaint='';
+  if(lockerSafe)try{localStorage.setItem(lockerKey,JSON.stringify(locker));}catch{lockerSafe=false;}
+  characterStatus.textContent=lockerSafe?'Colors equipped for '+playerAppearance.name+'.':'Session only · saved locker unavailable.';
+};
+byId('character-preview').onpointerdown=e=>{
+  const node=e.currentTarget,turn=byId('character-turn'),start=turn.valueAsNumber;
+  node.setPointerCapture(e.pointerId);
+  node.onpointermove=move=>{
+    if(!node.hasPointerCapture(move.pointerId))return;
+    turn.value=((start+Math.round((move.clientX-e.clientX)*.9)+3780)%360)-180;
+    drawCharacterPreview();
+  };
+  node.onlostpointercapture=()=>{node.onpointermove=null;};
+};
 byId("character-wave").addEventListener("click",()=>{
   cancelAnimationFrame(characterWaveFrame);
   if(reducedMotion.matches){drawCharacterPreview(.18);return;}
@@ -5281,6 +5878,7 @@ byId("reset-keybinds").addEventListener("click",()=>{
 });
 showBindingRows();
 updateKeyHints();
+BMEdition.controls();
 for(const option of document.querySelectorAll('[name="render-mode"]')) {
   option.checked=option.value===renderMode;
   option.addEventListener("change",()=>{if(option.checked)setRenderMode(option.value);});
@@ -5324,6 +5922,15 @@ fullscreenFpsInput.addEventListener("change",()=>{
 });
 byId("start").addEventListener("click",()=>openShop());
 byId("start-free").addEventListener("click",()=>openShop(true));
+byId('contracts').onclick=()=>openDialog(byId('contract-menu'));
+for(const button of document.querySelectorAll('[data-contract]'))button.onclick=()=>{
+  if(active)return;
+  const id=button.dataset.contract,previous=freePlayMap;
+  byId('contract-menu').close();
+  freePlayMap=routes[id];
+  try{resetShift(true,false,true,null,null,{id,name:button.firstChild.textContent});}
+  finally{freePlayMap=previous;}
+};
 byId("free-play").addEventListener("change",()=>renderShop());
 for(const option of document.querySelectorAll('[name="warehouse-map"]'))option.addEventListener("change",()=>{
   if(!option.checked)return;

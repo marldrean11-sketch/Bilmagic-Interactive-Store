@@ -2,9 +2,15 @@
 'use strict';
 window.BMGeometry=function({faces,solids,surfaceTextures,stations,floorTextures,floorTextureScale,products,warehouseMaps,inAnnexWing,fixtures,annexEastStock,annexWall,mezzanine,supplies}){
 let currentMap,dockStation;
+const canopy=[];
 function surface(points,color,normal,options={}) {
-  const center = points[0].map((_,axis) => points.reduce((sum,p) => sum+p[axis],0)/points.length);
-  const radius=Math.max(...points.map(([x,y,z])=>Math.hypot(x-center[0],y-center[1],z-center[2])));
+  if(options.canopy)canopy.push(options.canopy);
+  // Shared by static geometry and animated props. Avoid temporary arrays per face.
+  let x=0,y=0,z=0,maxSquared=0;
+  for(const p of points){x+=p[0];y+=p[1];z+=p[2]}
+  x/=points.length;y/=points.length;z/=points.length;
+  for(const p of points)maxSquared=Math.max(maxSquared,(p[0]-x)**2+(p[1]-y)**2+(p[2]-z)**2);
+  const center=[x,y,z],radius=Math.sqrt(maxSquared);
   const face={points,color,normal,center,radius,...options};
   if(face.material) {
     const u=Math.abs(normal[0])>.9?2:0, v=Math.abs(normal[1])>.9?2:1;
@@ -60,7 +66,7 @@ function makeSurfaceTexture(material) {
   const tile=textureCanvas(size,size);
   const grain=textureRandom(material==="steel"?111:material==="concrete"?212:392);
   const image=tile.createImageData(size,size);
-  const strength=material==="concrete"?34:material==="cardboard"?29:15;
+  const strength=material==="concrete"?22:material==="cardboard"?31:12;
   for(let i=0;i<image.data.length;i+=4) {
     const speck=grain()-.5;
     const value=speck<0?23:225;
@@ -68,13 +74,39 @@ function makeSurfaceTexture(material) {
     image.data[i+3]=Math.abs(speck)*strength;
   }
   tile.putImageData(image,0,0);
-  if(material==="tape")return tile.canvas;
-  for(let i=0;i<1350;i++) {
+  // The middle 100 texels span a face. Keep the outer overscan for oblique views.
+  if(material==='steel') {
+    const rim=tile.createLinearGradient(0,46,0,146);
+    rim.addColorStop(0,'#22150865');rim.addColorStop(.085,'#301d113e');
+    rim.addColorStop(.11,'#fff4bf23');rim.addColorStop(.34,'#2c170a0b');
+    rim.addColorStop(.84,'#fff0c41c');rim.addColorStop(.92,'#fff2ce67');
+    rim.addColorStop(.96,'#fff6dd7a');rim.addColorStop(1,'#ffe1a02e');
+    tile.fillStyle=rim;tile.fillRect(0,0,size,size);
+    tile.fillStyle='#f9f4da10';
+    for(let i=0;i<size;i+=4)tile.fillRect(0,i,size,1);
+  }else if(material==='cardboard'){
+    tile.fillStyle='#6836140e';
+    for(let i=0;i<size;i+=4)tile.fillRect(i,0,1,size);
+    tile.fillStyle='#3b1e0f38';tile.fillRect(0,46,size,1);tile.fillRect(46,0,1,size);
+    tile.fillStyle='#fff1b942';tile.fillRect(0,145,size,1);tile.fillRect(145,0,1,size);
+  }else if(material==='tape'){
+    tile.fillStyle='#6a391854';tile.fillRect(95,0,3,size);
+    tile.fillStyle='#fff4c745';tile.fillRect(51,0,5,size);tile.fillRect(99,0,2,size);
+    return tile.canvas;
+  }else if(material==='concrete'){
+    // Muted, broad changes in the cement between the smaller flecks of aggregate.
+    const cloud=textureCanvas(16,16);
+    for(let i=0;i<256;i++){
+      cloud.fillStyle=grain()<.48?'#251c150e':'#ffead60c';cloud.fillRect(i%16,i>>4,1,1);
+    }
+    tile.drawImage(cloud.canvas,0,0,size,size);
+  }
+  for(let i=0;i<950;i++) {
     const x=grain()*size,y=grain()*size;
-    const length=material==="steel"?2+grain()*8:1+grain()*3;
+    const length=material==="steel"?2+grain()*8:.5+grain()*1.6;
     const dark=grain()<.64;
-    tile.fillStyle=material==="steel"?(dark?"#15212b21":"#e2f1f527"):(dark?"#1b202332":"#fff4da2a");
-    tile.fillRect(x,y,length,material==="concrete"?1+grain()*2:.6);
+    tile.fillStyle=material==="steel"?(dark?"#15212b1a":"#e2f1f520"):(dark?"#321f1622":"#fff4da22");
+    tile.fillRect(x,y,length,material==="concrete"?.55+grain():.6);
   }
   return tile.canvas;
 }
@@ -107,27 +139,38 @@ function getFloorAtlas(floor) {
   if(floorTextures.has(floor))return floorTextures.get(floor);
   const scale=floorTextureScale;
   const tile=textureCanvas(18*scale,24*scale);
-  tile.fillStyle=tile.createPattern(makeSurfaceTexture("concrete"),"repeat");
+  tile.fillStyle=tile.createPattern(getSurfaceTexture("concrete"),"repeat");
   tile.fillRect(0,0,tile.canvas.width,tile.canvas.height);
 
   // Bake the penumbra once for each level. The atlas stays fixed to the floor as the camera moves.
   const mask=textureCanvas(tile.canvas.width,tile.canvas.height);
-  mask.fillStyle="#10181d";
+  mask.fillStyle="#1a1916";
   for(const {l,r,n,f} of floorFootprints(floor)) {
     mask.fillRect((l+8.86)*scale,(n-.19)*scale,(r-l+.28)*scale,(f-n+.38)*scale);
   }
-  tile.filter="blur(10px)";
-  tile.globalAlpha=.39;
+  tile.filter="blur(8px)";
+  tile.globalAlpha=.57;
   tile.drawImage(mask.canvas,0,0);
   tile.filter="none";
   tile.globalAlpha=1;
 
+  // Paired, broken wheel scuffs. All wear is baked once, never redrawn per frame.
   const wear=textureRandom(594);
-  for(let i=0;i<285;i++) {
+  tile.lineCap='round';
+  for(let i=0;i<45;i++) {
+    const x=wear()*tile.canvas.width,y=wear()*tile.canvas.height;
+    const bend=wear()>.5?1:-1,length=(.6+wear()*2)*scale;
+    for(const offset of [0,.43*scale]){
+      tile.strokeStyle='#37251915';tile.lineWidth=1.3+wear()*1.5;
+      tile.beginPath();tile.moveTo(x+offset,y);
+      tile.quadraticCurveTo(x+offset,y+length*.65,x+offset+bend*length*.32,y+length);tile.stroke();
+    }
+  }
+  for(let i=0;i<195;i++) {
     const x=wear()*tile.canvas.width,y=wear()*tile.canvas.height;
     const length=8+wear()*45;
-    tile.strokeStyle=wear()<.7?"#17222625":"#b8c2bd2a";
-    tile.lineWidth=.6+wear()*1.2;
+    tile.strokeStyle=wear()<.7?"#35261a20":"#ffebd024";
+    tile.lineWidth=.45+wear()*.85;
     tile.beginPath();tile.moveTo(x,y);tile.lineTo(x+length*.20,y+length);tile.stroke();
   }
   floorTextures.set(floor,tile.canvas);
@@ -156,7 +199,7 @@ function rack(x,z,id,side=x<0?1:-1,floor=0,depthScale=1) {
   const rackStart=faces.length;
   const faceX=x+side*.73;
   const product=products[id];
-  const rackColor="#3d6771", beam="#c28843";
+  const rackColor="#305965", beam="#e19b44";
   box(x,floor,z,1.52,.15,4.05*depthScale,"#303f46",true);
   for(const dx of [-.72,.72]) for(const dz of [-1.97*depthScale,1.97*depthScale]) {
     box(x+dx,floor,z+dz,.075,3.72,.086,rackColor,false,{edges:true,material:"steel"});
@@ -183,13 +226,14 @@ function rack(x,z,id,side=x<0?1:-1,floor=0,depthScale=1) {
     // At aisle distance keep both long sides and the two exposed ends of each row.
     for(let i=first;i<faces.length;i++) {
       const face=faces[i],nz=face.normal[2];
+      if(face.normal[0]===side||nz)face.stockPrint=stock?3:(row+col)%3;
       if(face.normal[1]||(nz<0&&col!==0)||(nz>0&&col!==4))face.rackInset=true;
     }
     if(stock) plate(cartonX+side*.342,y+.095,z+offset,.47*depthScale,.19,product.short,{axis:"x",side,color:"#d6d4b4",ink:"#273024"});
   }
   plate(faceX+side*.043,floor+2.065,z,1.35,.25,product.code,{axis:"x",side,color:"#203137",ink:"#edffc4",glow:true});
   plate(faceX+side*.044,floor+1.96,z,1.22,.12,product.short,{axis:"x",side,color:"#584431",ink:"#fae7bf"});
-  const group={x,z,far:false};
+  const group={x,z,y:floor+1.86,radius:Math.hypot(.85,1.9,2.1*depthScale),far:false,end:faces.length};
   for(let i=rackStart;i<faces.length;i++)faces[i].rackGroup=group;
   stations.push({type:"stock",id,name:product.code+" · "+product.name,x:faceX+side*.12,z,y:floor+1.54,floor,range:2.1,rackX:x,rackDepth:4.05*depthScale});
 }
@@ -504,20 +548,51 @@ function supplyShelf(center,z) {
 }
 // Both canvases reuse projection buffers. Only near-plane intersections need clipping arrays.
 const projected=[];
+let used=0;
+// Project a bounding sphere onto a vertical cut through the holiday tree. The
+// five inset triangles leave the jagged branch edges and spaces below them open.
+function canopyTest(camera){
+  if(!canopy.length)return null;
+  const dx=canopy[0].x-camera.x,dz=canopy[0].z-camera.z,D=Math.hypot(dx,dz);
+  if(D<2.5||dx*camera.sy+dz*camera.cy<1)return null;
+  const a=dx/D,b=dz/D;
+  return (x,y,z,r)=>{
+    const depth=x*a+z*b;
+    if(depth<D+r)return false;
+    const scale=D/depth,side=Math.abs(x*b-z*a)*scale;
+    if(side>1.24)return false;
+    const h=camera.y+y*scale;
+    if(h<.61||h>4.7)return false;
+    const margin=r*D/(depth-r),edge=side+margin*(1+side/D)+.025;
+    const rise=margin*(1+Math.abs(y)/depth)+.025;
+    for(let j=canopy.length-1;j>=0;j--){
+      const tier=canopy[j],above=h-tier.y;
+      if(above>=rise&&edge<tier.r*(1-(above+rise)/1.29))return true;
+    }
+    return false;
+  };
+}
 function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipNear) {
   const {cy,sy,cp,sp}=camera, halfX=width/(2*focal),halfY=height/(2*focal);
   const mezz=currentMap==='mezzanine', deck=mezzanine.floor, lip=mezzanine.landing+.08;
   const below=mezz&&camera.y<deck-.2, above=mezz&&camera.y>deck;
   const slope=(deck-camera.y)/Math.max(.001,lip-camera.z);
+  const concealed=mezz&&canopyTest(camera);
   let currentRack=null;
   const range=quality===0?9:quality===1?7:6;
-  for(const face of faces) {
-    const group=face.rackGroup;
+  for(let indexInScene=0;indexInScene<faces.length;indexInScene++) {
+    const face=faces[indexInScene],group=face.rackGroup;
     if(group){
       if(group!==currentRack){
         currentRack=group;
         const distance=(group.x-camera.x)**2+(group.z-camera.z)**2;
         group.far=distance>(range+(group.far?0:.6))**2;
+        // A whole rack is contiguous. Cull its enclosing sphere before testing individual faces.
+        const a=group.x-camera.x,b=group.y-camera.y,d=group.z-camera.z,k=sy*a+cy*d;
+        const far=k*cp+b*sp+group.radius;
+        if(far<.07||Math.abs(cy*a-sy*d)>far*halfX+group.radius||Math.abs(b*cp-k*sp)>far*halfY+group.radius){
+          indexInScene=group.end-1;continue;
+        }
       }
       if(group.far?face.rackInset||face.detail:face.rackProxy)continue;
     }
@@ -527,19 +602,26 @@ function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipN
     if(far<.07||face.detail&&z>radius*focal*(quality===0?.8:.37))continue;
     const x=cy*dx-sy*dz,y=dy*cp-forward*sp;
     if(Math.abs(x)>far*halfX+radius||Math.abs(y)>far*halfY+radius)continue;
+    if(concealed&&(!face.art||face.extent)&&concealed(dx,dy,dz,face.extent||radius))continue;
     // Test the silhouette of the deck at the stair landing, not its entire bounding box.
     if(mezz&&!face.art&&c[2]>lip){
       if(camera.z>=lip&&(below&&c[1]-radius>deck||above&&c[1]+radius<deck-.2)&&c[2]-radius>lip)continue;
       if(below&&c[1]>deck&&face.points.every(p=>p[2]>lip&&p[1]>=deck&&p[1]-camera.y<(p[2]-camera.z)*slope))continue;
       if(above&&c[1]<deck-.2&&face.points.every(p=>p[2]>lip&&p[1]<=deck-.2&&p[1]-camera.y>(p[2]-camera.z)*slope))continue;
     }
-    if(face.decoration&&radius<.33&&z>3&&radius*focal<(quality===0?2.4:quality===2?5.5:4)*z&&!face.art)continue;
+    // Discard tiny artwork before sorting. Keep nearby lights and all interaction targets.
+    if(face.decoration&&!face.silhouette&&radius<.33&&z>3){
+      const cutoff=face.art?(quality===0?.9:quality===2?3.8:2.45):(quality===0?2.4:quality===2?6.5:4);
+      if(radius*focal<cutoff*z)continue;
+    }
     const index=visible.length;
     const item=projected[index]??={face:null,points:[],pos:[0,0,0],depth:0,full:false,texture:null};
     item.face=face;item.texture=null;item.full=false;
     item.pos[0]=x;item.pos[1]=y;item.pos[2]=z;
+    const backWall=c[2]>=22.9&&camera.z<22.4&&cy>.48&&n[2]<-.85&&Math.abs(c[0]-dockStation.x)<2.4&&!mezz;
+    const depth=(backWall?(dz*cy+(dockStation.x-camera.x)*sy)*cp:z)+(face.bias||0);
     if(face.art){
-      if(z>.09){item.depth=z+(face.bias||0);visible.push(item)}
+      if(z>.09){item.depth=depth;visible.push(item)}
       continue;
     }
     let vertices=face.points, clipped=false;
@@ -563,16 +645,18 @@ function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipN
       left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);
     }
     if(right<0||left>width||bottom<0||top>height)continue;
+    if(quality&&face.decoration&&!face.silhouette&&!face.label&&z>3&&(right-left)*(bottom-top)<(quality===2?6:2))continue;
     points.length=vertices.length;
     const floorTile=n[1]>.95&&(face.seam||face.matte)&&(c[1]<.02||mezz&&Math.abs(c[1]-deck)<.02);
-    const backWall=c[2]>=22.9&&camera.z<22.4&&cy>.48&&n[2]<-.85&&Math.abs(c[0]-dockStation.x)<2.4&&!mezz;
-    item.depth=(backWall?(dz*cy+(dockStation.x-camera.x)*sy)*cp:z)+(face.bias||0)+(floorTile?1.45:0);
+    item.depth=depth+(floorTile?1.45:0);
     item.full=!clipped;visible.push(item);
   }
-  projected.length=visible.length;
+  // Keep projection storage across turns, but not stale animated faces or previous maps.
+  for(let i=visible.length;i<used;i++)projected[i].face=null;
+  used=visible.length;
 }
 return {collectVisible,surface,box,plate,stripe,textureCanvas,getSurfaceTexture,floorFootprints,contactShade,getFloorTexture,carton,build(key){
-  seed=4312;currentMap=key;buildWarehouse();buildPoolStation();return dockStation;
+  canopy.length=0;seed=4312;currentMap=key;buildWarehouse();buildPoolStation();return dockStation;
 }};
 };
 

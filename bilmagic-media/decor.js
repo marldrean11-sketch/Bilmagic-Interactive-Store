@@ -33,7 +33,7 @@ window.BMDecor = ({box,plate,surface,stripe,ctx,solids}) => {
     ctx.save();ctx.globalAlpha*=amount;ctx.globalCompositeOperation='lighter';dot(0,0,r,g);ctx.restore()
   }
   // Art uses a local radius of 100. Opposite normals share a callback for round objects.
-  function art(x,y,z,r,draw,bias=-r*.6,side=-1,blit=null){
+  function art(x,y,z,r,draw,bias=-r*.6,side=-1,blit=null,extent=0){
     const points=[[x-r,y-r,z],[x+r,y-r,z],[x+r,y+r,z],[x-r,y+r,z]]
     const paint=([u,v,w],f)=>{
       if(w<.1)return
@@ -47,8 +47,8 @@ window.BMDecor = ({box,plate,surface,stripe,ctx,solids}) => {
       draw(R)
       ctx.restore()
     }
-    if(side<=0)surface(points,navy,front,{bias,art:paint})
-    if(side>=0)surface(points,navy,[0,0,1],{bias,art:paint})
+    if(side<=0)surface(points,navy,front,{bias,art:paint,extent})
+    if(side>=0)surface(points,navy,[0,0,1],{bias,art:paint,extent})
   }
   // Reuse small shaded ornaments and bulbs; large landmarks stay vector-sharp.
   const sprites=new Map()
@@ -83,7 +83,7 @@ window.BMDecor = ({box,plate,surface,stripe,ctx,solids}) => {
     art(x,y,z,r,paint,-r*.85,side,(R,px,py)=>{
       const label=R>3?n:''
       sprite(c+':'+label+':'+!!options.low,102,()=>sphere(c,label,12),px,py,R)
-    })
+    },r*1.05)
   }
   function bulb(x,y,z,c,i,r=.035,holiday=false){
     const paint=()=>{
@@ -102,14 +102,15 @@ window.BMDecor = ({box,plate,surface,stripe,ctx,solids}) => {
       }else if(off)sprite('off',102,()=>dot(0,0,90,brass),px,py,R)
       else sprite('led:'+c+':'+holiday+':'+!!options.low,options.low?102:450,paint,px,py,R)
       ctx.globalAlpha=alpha
-    })
+    },r*4.5)
   }
   function cup(x,y,z,s){
     const bar=(a,b,c,d,r)=>line(x+a*s,y+b*s,z,x+c*s,y+d*s,r*s,gold,-.12)
     box(x,y,z,.34*s,.11*s,.23*s,navy)
     sign(x,y+.023*s,z-.125*s,.25*s,.061*s,'OPEN',navy,brass)
-    box(x,y+.11*s,z,.065*s,.24*s,.07*s,gold)
-    for(let i=0;i<5;i++)box(x,y+(.29+i*.06)*s,z,(.14+i*.053)*s,.062*s,.18*s,i===3?brass:gold)
+    // Preserve the trophy silhouette when distance detail drops.
+    box(x,y+.11*s,z,.065*s,.24*s,.07*s,gold,false,{silhouette:true})
+    for(let i=0;i<5;i++)box(x,y+(.29+i*.06)*s,z,(.14+i*.053)*s,.062*s,.18*s,i===3?brass:gold,false,{silhouette:true})
     for(const d of [-1,1]){
       bar(.08*d,.34,.237*d,.51,.018);bar(.237*d,.51,.14*d,.51,.018)
     }
@@ -396,7 +397,8 @@ window.BMDecor = ({box,plate,surface,stripe,ctx,solids}) => {
           return [X+R*cos(u),y+(k%2?.091:-.04),Z+R*sin(u)]
         }
         surface([branch(a,i),branch(b,i+1),[X,y+1.45,Z]],
-          ['#176146','#217357','#13523c','#1a684b'][(i+j)%4],[cos(a+.13),.54,sin(a+.13)])
+          ['#176146','#217357','#13523c','#1a684b'][(i+j)%4],[cos(a+.13),.54,sin(a+.13)],
+          i===0?{canopy:{x:X,z:Z,y:y+.11,r:r*.82}}:{})
         const Y=y+.157+.066*cos(4*a),R=r*(1-(Y-y)/1.45)+.086
         bulb(X+R*cos(a),Y,Z+R*sin(a),i%3?gold:cream,i+j,.038,true)
         if(i%3===0){

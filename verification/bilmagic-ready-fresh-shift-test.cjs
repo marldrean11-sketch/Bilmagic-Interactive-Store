@@ -1,6 +1,6 @@
 
 const {spawn}=require("node:child_process"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),{pathToFileURL}=require("node:url"),assert=require("node:assert/strict");
-const browser=spawn("C:/Program Files/Google/Chrome/Application/chrome.exe",["--headless=new","--disable-gpu","--disable-software-rasterizer","--in-process-gpu","--no-first-run","--remote-debugging-port=0","--user-data-dir="+fs.mkdtempSync(path.join(os.tmpdir(),"bill-magic-")),"about:blank"],{windowsHide:true});
+const browser=spawn(require('./chrome-path.cjs'),["--headless=new","--disable-gpu","--disable-software-rasterizer","--in-process-gpu","--no-first-run","--remote-debugging-port=0","--user-data-dir="+fs.mkdtempSync(path.join(os.tmpdir(),"bill-magic-")),"about:blank"],{windowsHide:true});
 browser.stderr.on("data",d=>{if(String(d).includes("FATAL"))console.error(String(d));});
 setTimeout(()=>{browser.kill();console.error("Browser test timed out");process.exit(1);},105000).unref();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -31,7 +31,7 @@ const marker="bill-magic-domain-transfer-v1";
 const classic="/bilmagic-classic.html";
 
 const saveFiles={"/":"bilmagic-landing.html","/bilmagic-pack-and-ship.html":"bilmagic-pack-and-ship.html",[classic]:"bilmagic-classic.html","/bilmagic-save-transfer.js":"bilmagic-save-transfer.js","/bilmagic-media/warehouse.webp":"bilmagic-media/warehouse.webp","/bilmagic-media/trailer-poster.webp":"bilmagic-media/trailer-poster.webp","/bilmagic-media/warehouse-trailer.mp4":"bilmagic-media/warehouse-trailer.mp4"};
-for(const asset of ['warehouse.js','showroom.js','decor.js','warehouse.css','mixer.js','bilmagic-icon.svg'])saveFiles['/bilmagic-media/'+asset]='bilmagic-media/'+asset;
+for(const asset of fs.readdirSync('bilmagic-media').filter(name=>/^[\w-]+\.(js|css|svg|webp)$/.test(name)))saveFiles['/bilmagic-media/'+asset]='bilmagic-media/'+asset;
 intercept=async event=>{
   const pathName=new URL(event.request.url).pathname;
   const fixture=pathName==="/seed";
