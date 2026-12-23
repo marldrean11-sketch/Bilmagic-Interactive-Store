@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.min.js';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
 import {daylight} from './daylight.js';
 export function workshop(scene,fine){
- const mats=new Map(),geo=new Map(),maps=[];
+ const mats=new Map(),geo=new Map(),maps=[],labels=new Map();
  const group=(p,x=0,y=0,z=0)=>{const n=new T.Group();p.add(n);n.position.set(x,y,z);return n};
  function texture(w,h,paint){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=fine?4:1;maps.push(t);return t}
  function mat(color,extra){if(color.isMaterial)return color;const key=color+JSON.stringify(extra);if(!mats.has(key))mats.set(key,fine?new T.MeshStandardMaterial({color,roughness:.81,...extra}):daylight(color,extra));return mats.get(key)}
@@ -11,22 +11,60 @@ export function workshop(scene,fine){
  function box(p,x,y,z,w,h,d,m,r=.012){r=Math.min(w/3,h/3,d/3,r);const soft=r>.004&&(fine||r>.026);const n=mesh(p,soft?[w,h,d,r].join('/'):'box',()=>soft?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(),x,y,z,m);if(!soft)n.scale.set(w,h,d);return n}
  function orb(p,x,y,z,r,m){const detail=r>.09?(fine?20:14):(fine?10:8);const n=mesh(p,'orb'+detail,()=>new T.SphereGeometry(1,detail,detail*.5),x,y,z,m);n.scale.setScalar(r);return n}
  function disk(p,x,y,z,r,h,m,ratio=1){const n=mesh(p,'disk'+ratio,()=>new T.CylinderGeometry(ratio,1,1,32),x,y,z,m);n.scale.set(r,h,r);return n}
- function link(n,a,b){n.position.lerpVectors(a,b,.5);n.scale.y=a.distanceTo(b);n.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3().subVectors(b,a).normalize());}
+ const up=new T.Vector3(0,1,0),direction=new T.Vector3();
+ function link(n,a,b){n.position.lerpVectors(a,b,.5);n.scale.y=a.distanceTo(b);n.quaternion.setFromUnitVectors(up,direction.subVectors(b,a).normalize());}
  function paint(map,opts={}){const m=fine?new T.MeshStandardMaterial({map,roughness:.88,...opts}):daylight('#fff',{map,...opts});mats.set(m.uuid,m);return m}
  function label(p,x,y,z,w,h,str,bg='#123e31',fg='#fff7d6'){
-  const t=texture(Math.max(128,Math.round(w/h*112)),112,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;c.font='900 77px Arial';c.fillText(str,W/2,59,W*.93)});
-  return box(p,x,y,z,w,h,.008,paint(t),0);
+  const width=Math.max(128,Math.round(w/h*112)),key=JSON.stringify([width,str,bg,fg]);
+  if(!labels.has(key)){
+   const t=texture(width,112,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;c.font='900 77px Arial';c.fillText(str,W/2,59,W*.93)});
+   labels.set(key,paint(t));
+  }
+  return box(p,x,y,z,w,h,.008,labels.get(key),0);
  }
  const ao=paint(texture(128,128,c=>{const a=c.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#1b0d09ef');a.addColorStop(.45,'#2e1c15a0');a.addColorStop(1,'#23100800');c.fillStyle=a;c.fillRect(0,0,128,128)}),{transparent:true,depthWrite:false});
  function shadow(p,x,z,w,d,y=.041){const n=mesh(p,'plane',()=>new T.PlaneGeometry(),x,y,z,ao);n.rotation.x=-Math.PI/2;n.scale.set(w,d,1);return n}
- // Static opaque props share a draw call per geometry/material pair. Keep text and soft decals independent.
+ // Static opaque props share a draw call per geometry/material pair. Keep soft decals independent.
  function batch(set){const groups=new Map();set.updateMatrixWorld(true);set.traverse(n=>{if(!n.isMesh||n.material.transparent)return;const k=n.geometry.uuid+n.material.uuid;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)});
   for(const a of groups.values()){if(a.length<3)continue;const b=new T.InstancedMesh(a[0].geometry,a[0].material,a.length);a.forEach((o,i)=>{b.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});b.castShadow=b.receiveShadow=true;set.add(b)}
+ }
+ // On the vertex-lit path the rigid unit boxes differ only in transform and colour.
+ // Keep their hierarchy for posing, including the blink/smile visibility switches.
+ function batchActors(actors){
+  if(fine)return ()=>{};
+  const parts=[];
+  actors.traverse(n=>{
+   if(n.isMesh&&n.geometry===geo.get('box')&&!n.material.map&&!n.material.transparent&&n.material.customProgramCacheKey()==='daylight-lit'){
+    n.layers.disable(0);parts.push(n);
+   }
+  });
+  if(!parts.length)return ()=>{};
+  const instances=new T.InstancedMesh(geo.get('box'),mat('#ffffff'),parts.length),palette=[];
+  instances.frustumCulled=false;instances.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  instances.setColorAt(0,instances.material.color);instances.instanceColor.setUsage(T.DynamicDrawUsage);
+  actors.add(instances);
+  return ()=>{
+   // The actors container is identity, directly under the scene. Only rigs move.
+   actors.updateMatrixWorld(true);
+   let count=0,changed=false;
+   for(const part of parts){
+    let n=part;
+    while(n!==actors&&n.visible)n=n.parent;
+    if(n!==actors)continue;
+    // A visit's wardrobe is immutable. Only expression swaps can reorder colours.
+    if(palette[count]!==part.material){
+     palette[count]=part.material;instances.setColorAt(count,part.material.color);changed=true;
+    }
+    instances.setMatrixAt(count++,part.matrixWorld);
+   }
+   instances.count=count;instances.instanceMatrix.needsUpdate=true;
+   if(changed)instances.instanceColor.needsUpdate=true;
+  };
  }
  function dispose(){scene.traverse(n=>{if(n.isInstancedMesh)n.dispose()});for(const n of [...mats.values(),...geo.values(),...maps])n.dispose()}
  // RGBA8 base level only; excludes mipmaps, shadow targets and driver overhead.
  const textureBytes=()=>maps.reduce((n,t)=>n+t.image.width*t.image.height*4,0);
- return {group,box,disk,orb,link,mat,paint,texture,label,shadow,batch,dispose,textureBytes};
+ return {group,box,disk,orb,link,mat,paint,texture,label,shadow,batch,batchActors,dispose,textureBytes};
 }
 export function furnish(scene,k,fine){
  const {group,box,disk,orb,mat,texture,paint,label,shadow,batch}=k;
@@ -34,7 +72,22 @@ export function furnish(scene,k,fine){
  s.name='corner-set';
  const steel=mat('#385d55',{metalness:.35,roughness:.46}),lit=mat('#fff2b7',{emissive:'#ffe2a0',emissiveIntensity:1.55});
  let seed=59;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
- function grain(c,W,H,count){for(let i=0;i<count;i++){c.fillStyle=i%2?'#00000020':'#ffffff20';c.fillRect(rand()*W,rand()*H,1+rand()*2,1+rand()*2)}}
+ // Blend the same seeded, subpixel flecks into each opaque surface in one pass.
+ // Preserve the four random draws per fleck: subsequent carton poses share the seed.
+ function grain(c,W,H,count){
+  const image=c.getImageData(0,0,W,H),pixels=image.data;
+  for(let i=0;i<count;i++){
+   const x=rand()*W,y=rand()*H,right=Math.min(W,x+1+rand()*2),bottom=Math.min(H,y+1+rand()*2),tone=i%2?0:255;
+   for(let v=Math.floor(y);v<bottom;v++){
+    const weight=(Math.min(v+1,bottom)-Math.max(v,y))*32/255;
+    for(let u=Math.floor(x);u<right;u++){
+     const alpha=weight*(Math.min(u+1,right)-Math.max(u,x)),p=(v*W+u)*4;
+     for(let j=p;j<p+3;j++)pixels[j]+=(tone-pixels[j])*alpha;
+    }
+   }
+  }
+  c.putImageData(image,0,0);
+ }
  const floor=texture(512,512,(c,W,H)=>{c.fillStyle='#aea699';c.fillRect(0,0,W,H);grain(c,W,H,41000);c.strokeStyle='#928578';c.lineWidth=2;c.strokeRect(0,0,W,H);c.fillStyle='#ffffff45';c.fillRect(2,0,2,H)});
  floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(14,14);box(s,0,-.06,0,24,.12,24,paint(floor,{roughness:.59}),0);
  for(const x of [-2.82,2.65])box(s,x,.003,0,.083,.005,10,brass,0);

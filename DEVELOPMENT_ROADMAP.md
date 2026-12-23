@@ -1,8 +1,14 @@
 # Living Warehouse — implementation queue
 
-## 2.1.5 stopping point → 2.1.6 Performance Stabilization (not started)
+## 2.1.6 Performance Stabilization (local candidate, hardware checks open)
 
-Resume from [the checkpoint](CHECKPOINT_2.1.5.md). Prioritize Mezzanine and Power Annex frame times and moving Pet Corner views. Defer Companion Life (2.2) until after stabilization.
+Started on `dev/v2.1.6-performance-stabilization` from [the checkpoint](CHECKPOINT_2.1.5.md). First pass: reduce repeated static lighting work in Mezzanine. Keep the other three maps on full lighting: the Cross-Dock gain did not repeat, and the all-map trial was mixed.
+
+Second pass: cache projected lettering and simplify the viewport edge blend. Cross-Dock improved in both presets. Mezzanine Auto improved and real stair controls and Annex circuit restoration were exercised; Medium slow frames still vary. See [paired tests](PERFORMANCE_REPORT.md).
+
+December 23: the turn mask and lamp grids improved Mezzanine's Medium pacing and Auto lows. A 100 ms stair outlier did not recur in the instrumented follow-up. Pet Corner starts sooner, uses fewer texture bytes and improved high-five pacing. Stationary FPS and orbit tail latency on software WebGL still need attention. See [local checkpoint](CHECKPOINT_2.1.6.md), [measurements](PERFORMANCE_REPORT.md) and [QA](QA_REPORT.md).
+
+Next: use hardware-accelerated desktop and touch devices to check stairs, projected sign transitions, room entry, settled frames and rotation. If slow frames reproduce, trace the affected view rather than repeating every benchmark. Keep 2.2 implementation on hold; [Companion Life](COMPANION_LIFE_2.2_PLAN.md) is a plan, not shipped functionality.
 
 - IMPLEMENTED: playable Pet Corner, seven articulated visitors and three dog rigs, targeted Canvas face, paw, mascot and material upgrades. Keep gallery and no-save scene separate from player progress.
 - IN PROGRESS: capture frame pacing on hardware WebGL 2 and real touch devices. Profile the room before expanding; compare Auto at the same resolution and measure time to first displayed frame. Recheck disposal and failed context creation on different browsers.

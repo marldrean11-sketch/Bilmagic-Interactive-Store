@@ -76,6 +76,9 @@ export function crew(scene,k,id,look){
  const mouth=group(head,0,-.142,.253);box(mouth,0,0,0,.099,.052,.018,'#672229');box(mouth,0,-.018,.012,.068,.022,.011,'#ff7c75');
  if(id==='kai')box(head,-.216,-.125,.158,.023,.023,.276,ink);
  const shade=shadow(root,0,0,1.16,.87);
+ // link and position.copy consume values synchronously. Keep scratch vectors per rig.
+ const knee=new V(),jointEnd=new V(),shoulder=new V(),wrist=new V(),elbow=new V(),cuff=new V();
+ const trimA=new V(),trimB=new V(),localContact=new V(),handOffset=new V(0,-.018,-.054);
  function pose(t,u,contact,step,stride,cheer){
   const breath=Math.sin(t*2.8)*.01,hip=.859-.445*u+breath+.023*step*Math.abs(Math.sin(stride));
   torso.position.set(0,hip+.188,.103*u);torso.rotation.x=.018+.23*u+.09*step;
@@ -85,24 +88,148 @@ export function crew(scene,k,id,look){
   for(const eye of eyes){eye.visible=cheer<.55;eye.happy.visible=!eye.visible;eye.scale.y=t%3.7<.11?.11:1}
   for(const {side,boot,cap,a,b,footprint} of legs){const walk=step*side*Math.sin(stride),lift=.118*Math.max(0,step*side*Math.cos(stride)),z=.211*walk+u*(side>0?.183:-.22);
    boot.position.set(.151*side,lift,z);footprint.position.z=z+.04;
-   const knee=new V(.155*side,hip*.55+.086+.088*walk,.074+.299*u+.14*walk);
-   cap.position.copy(knee);link(a,new V(side*.141,hip,0),knee);link(b,knee,new V(side*.151,.139+lift,z));
+   knee.set(.155*side,hip*.55+.086+.088*walk,.074+.299*u+.14*walk);
+   cap.position.copy(knee);link(a,jointEnd.set(side*.141,hip,0),knee);link(b,knee,jointEnd.set(side*.151,.139+lift,z));
   }
   for(const {side,hand,digits,joint,upper,lower,trim} of arms){const reach=side>0?u:0;
-   const shoulder=new V(.286*side*wide,hip+.354,.142*u),wrist=new V(.315*side,hip-.194+u*.365,.086+u*.2-.187*side*Math.sin(stride)*step);
-   if(reach)wrist.lerp(root.worldToLocal(contact.clone()).add(new V(0,-.018,-.054)),reach);
-   const elbow=shoulder.clone().lerp(wrist,.49);elbow.z-=mix(.07,.01,reach);elbow.x+=side*.038;elbow.y-=.099*reach;joint.position.copy(elbow);
+   shoulder.set(.286*side*wide,hip+.354,.142*u);wrist.set(.315*side,hip-.194+u*.365,.086+u*.2-.187*side*Math.sin(stride)*step);
+   if(reach)wrist.lerp(root.worldToLocal(localContact.copy(contact)).add(handOffset),reach);
+   elbow.copy(shoulder).lerp(wrist,.49);elbow.z-=mix(.07,.01,reach);elbow.x+=side*.038;elbow.y-=.099*reach;joint.position.copy(elbow);
    hand.position.copy(wrist);hand.rotation.x=(1-reach)*Math.PI;
    digits.forEach((digit,j)=>digit.rotation.set(.65*(1-reach),0,(1-j)*.135*reach));
    // End the sleeve at the base of the hand rather than covering the palm.
-   const cuff=new V(0,-.066,-.017).applyQuaternion(hand.quaternion).add(wrist);
-   link(upper,shoulder,elbow);link(lower,elbow,cuff);link(trim,elbow.clone().lerp(cuff,.74),elbow.clone().lerp(cuff,.95));
+   cuff.set(0,-.066,-.017).applyQuaternion(hand.quaternion).add(wrist);
+   link(upper,shoulder,elbow);link(lower,elbow,cuff);link(trim,trimA.copy(elbow).lerp(cuff,.74),trimB.copy(elbow).lerp(cuff,.95));
   }
   shade.scale.z=.87+.23*u;
  }
  return {root,pose,palm:arms[1].hand};
 }
+// Seated tabby. The paw shares the worker's world-space contact point.
+function tabby(scene,k,badge){
+ const {group,box,orb,shadow,link}=k;
+ const coat='#f49a45',stripe='#aa4724',cream='#fff0d4',pink='#ed8586';
+ const root=group(scene),body=group(root),head=group(root),eyes=[],ears=[],tail=[];
+ shadow(root,0,0,.98,1.1);
+ box(body,0,.305,0,.365,.48,.386,coat,.11);
+ box(body,0,.32,.143,.254,.36,.137,cream,.065);
+ box(body,0,.475,0,.376,.062,.39,'#146d69',.026);
+ orb(body,0,.446,.222,.039,badge?gold:'#4adac2');
+ box(head,0,0,0,.482,.372,.364,coat,.106);
+ for(let i=-1;i<=1;i++)box(head,i*.052,.141,.174,.027,i?.075:.103,.018,stripe,.008).rotation.z=i*-.2;
+ for(const s of [-1,1]){
+  box(root,s*.165,.145,-.075,.166,.257,.296,coat,.063);
+  box(root,s*.185,.06,.04,.132,.104,.19,cream,.038);
+  const ear=group(head,s*.155,.143,-.022);ears.push(ear);
+  box(ear,0,.039,0,.151,.151,.084,coat,.024).rotation.z=.785;
+  box(ear,0,.038,.043,.097,.097,.012,pink).rotation.z=.785;
+  const eye=group(head,s*.106,.012,.181);eyes.push(eye);
+  orb(eye,0,0,0,.051,'#378573').scale.set(.049,.055,.019);
+  orb(eye,0,0,.012,.04,ink).scale.set(.032,.048,.016);
+  orb(eye,-.012,.022,.028,.012,white);
+  orb(head,s*.044,-.07,.176,.064,cream).scale.set(.071,.055,.044);
+  for(let j=-1;j<=1;j++)box(head,s*.181,-.074+j*.027,.211,.192,.005,.005,cream,0).rotation.z=s*j*.18;
+  for(let j=0;j<2;j++)box(head,s*.221,-.032+j*.052,.106,.022,.024,.092,stripe,.006).rotation.y=-s*.45;
+ }
+ box(head,0,-.046,.221,.036,.036,.021,pink,.009).rotation.z=.785;
+ let parent=group(root,0,.127,-.159);
+ for(let i=0;i<9;i++){
+  parent=group(parent,0,0,i?-.078:0);tail.push(parent);
+  box(parent,0,0,-.04,.089,.092,.116,i===8?cream:i%3===1?stripe:coat,.032);
+ }
+ box(root,-.104,.215,.179,.098,.313,.11,coat,.032);
+ box(root,-.104,.061,.21,.119,.101,.155,cream,.034);
+ const arm=box(root,0,0,0,.097,1,.099,coat,.03),paw=group(root);
+ box(paw,0,0,0,.124,.129,.112,cream,.036);
+ orb(paw,0,-.014,.052,.027,pink);
+ for(let i=-1;i<=1;i++)orb(paw,i*.032,.028,.054,.012,pink);
+ const shoulder=new V(.104,.358,.157),wrist=new V(),goal=new V();
+ function pose(t,u,contact,cheer){
+  const breath=.008*Math.sin(t*2.8);
+  body.position.y=breath;
+  head.position.set(-.044*u,.658+breath+.035*u,.085);
+  head.rotation.set(-.11-.19*u,.18+.13*Math.sin(t*1.3)-.24*u,.08*Math.cos(t*1.7)+.14*cheer);
+  for(const eye of eyes)eye.scale.y=1-.92*Math.pow(Math.max(0,Math.cos(t*1.85)),85);
+  ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(-.17+.22*Math.pow(Math.max(0,Math.sin(t*2+i)),14)));
+  tail.forEach((joint,i)=>joint.rotation.set(.08+.06*Math.sin(t*2-i*.38),.26+.095*Math.sin(t*2.4-i*.36)+.06*cheer,0));
+  wrist.set(.104,.064,.21);
+  if(u){
+   root.worldToLocal(goal.copy(contact));goal.z-=.063;
+   wrist.lerp(goal,u);wrist.y+=.115*Math.sin(Math.PI*u);
+  }
+  link(arm,shoulder,wrist);paw.position.copy(wrist);paw.rotation.x=(1-u)*Math.PI/2;
+ }
+ return {root,pose,paw};
+}
+// The helper floats independently of the shift compass. Only the greeting
+// glove follows the shared world-space target, so the shell can keep bobbing.
+function eightBall(scene,k,badge){
+ const {group,orb,box,disk,label,shadow}=k;
+ const navy='#101b31',mint='#73ffe3',green='#11855b',lime='#d4f44f';
+ const root=group(scene),ball=group(root),eyes=[];
+ const shade=shadow(root,0,0,1.08,.86);
+ orb(ball,0,0,0,.32,navy);
+ disk(ball,0,0,0,.324,.019,mint).rotation.x=Math.PI/2;
+ const face=group(ball,0,.104,.295);
+ face.rotation.x=-.35;
+ disk(face,0,0,0,.113,.02,white).rotation.x=Math.PI/2;
+ for(const y of [-.034,.034]){
+  const size=y>0?.046:.053;
+  disk(face,0,y,.014,size,.009,navy).rotation.x=Math.PI/2;
+  disk(face,0,y,.02,size*.44,.009,white).rotation.x=Math.PI/2;
+ }
+ for(const s of [-1,1]){
+  const eye=group(ball,s*.111,-.065,.294);eyes.push(eye);
+  eye.rotation.y=s*.36;
+  orb(eye,0,0,0,.05,mint).scale.set(.04,.057,.021);
+  orb(eye,0,0,.016,.032,navy).scale.set(.023,.039,.012);
+  orb(eye,-.009,.019,.027,.01,white);
+  const cheek=orb(ball,s*.169,-.118,.242,.026,'#ffa17a');
+  cheek.scale.set(.031,.014,.014);cheek.rotation.y=s*.56;
+  box(ball,s*.024,-.122,.296,.058,.012,.014,mint).rotation.z=s*.45;
+ }
+ const cap=group(ball,-.042,.268,.014);
+ cap.rotation.z=.14;
+ orb(cap,0,.02,0,.189,green).scale.set(.192,.123,.186);
+ disk(cap,0,.004,.056,.211,.024,lime);
+ disk(cap,0,-.01,.056,.212,.012,forest);
+ orb(cap,0,.146,0,.024,gold);
+ label(cap,0,.067,.179,.116,.063,'BM',forest);
+ if(badge){
+  const pin=group(ball,.201,.158,.203);pin.rotation.y=.72;
+  disk(pin,0,0,0,.068,.024,gold).rotation.x=Math.PI/2;
+  for(const a of [0,Math.PI/4])box(pin,0,0,.016,.07,.07,.01,white).rotation.z=a;
+ }
+ function glove(s){
+  const hand=group(root);
+  disk(hand,0,-.066,0,.062,.04,green);
+  disk(hand,0,-.079,0,.064,.012,mint);
+  orb(hand,0,0,0,.073,white).scale.set(.073,.069,.063);
+  for(let i=-1;i<=1;i++)orb(hand,i*.04,.052-.009*Math.abs(i),.005,.027,white).scale.set(.025,.044,.033);
+  orb(hand,-s*.063,0,.022,.033,white).scale.set(.032,.044,.035);
+  return hand;
+ }
+ const paw=glove(1),wave=glove(-1),goal=new V();
+ function pose(t,u,contact,cheer){
+  const bob=Math.sin(t*2.5),lift=.74+.038*bob+.065*cheer;
+  ball.position.set(-.042*u,lift,0);
+  ball.rotation.set(-.045+.095*cheer,-.36+.08*Math.sin(t*1.6)+.32*u,.065*Math.sin(t*2)-.14*cheer);
+  shade.scale.x=1.08-.05*bob-.09*cheer;
+  for(const eye of eyes)eye.scale.y=1-.91*Math.pow(Math.max(0,Math.cos(t*1.81)),80);
+  wave.position.set(-.319,lift-.104+.023*Math.sin(3*t)+.234*cheer,.181);
+  wave.rotation.z=.35+.26*Math.sin(t*3)+.41*cheer;
+  paw.position.set(.295,lift-.104+.027*Math.cos(t*3),.215);
+  if(u){
+   root.worldToLocal(goal.copy(contact));goal.z-=.063;
+   paw.position.lerp(goal,u);paw.position.y+=.136*Math.sin(Math.PI*u);
+  }
+  paw.rotation.z=-.38*(1-u);
+ }
+ return {root,paw,pose};
+}
 export function companion(scene,k,breed,name,badge){
+ if(breed==='eighty')return eightBall(scene,k,badge);
+ if(breed==='pip')return tabby(scene,k,badge);
  const {group,box,orb,shadow,label,link}=k;
  const husky=breed==='luna',corgi=breed==='biscuit',coat=husky?'#495665':corgi?'#e98126':'#bb6a37',milk='#fff1d6';
  const root=group(scene),body=group(root),head=group(root),tail=group(root,-.01,.32,-.31),eyes=[],ears=[];
@@ -128,6 +255,7 @@ export function companion(scene,k,breed,name,badge){
   if(side===-1){box(root,-.144,.218,.223,.12,.26,.129,coat,.025);box(root,-.144,.093,.25,.125,.118,.159,milk,.025)}
  }
  label(body,0,.137,-.357,.28,.07,name,band).rotation.y=Math.PI;
+ const wrist=new V(),localContact=new V(),pawOffset=new V(0,0,-.063),shoulder=new V(.126,.329,.168);
  function pose(t,u,contact,cheer){
   const wag=Math.sin(t*(7+6*cheer)),rest=husky?.063:0;
   body.position.y=.34+rest-.062*u;body.rotation.x=-.24*u;
@@ -136,8 +264,9 @@ export function companion(scene,k,breed,name,badge){
   tail.rotation.y=wag*.8;tail.rotation.x=.24+.27*cheer; tongue.scale.y=tongueHeight*(.72+.41*cheer);
   for(const eye of eyes)eye.scale.y=(t+.31)%3.1<.09?.086:1;
   for(const e of ears)e.rotation.x=(corgi?0:husky?-.2:1.05)+.11*wag;
-  const wrist=new V(.134,.111,.25).lerp(root.worldToLocal(contact.clone()).add(new V(0,0,-.063)),u);
-  link(foreleg,new V(.126,.329,.168),wrist);paw.position.copy(wrist);paw.rotation.x=(1-u)*1.57;
+  wrist.set(.134,.111,.25);
+  if(u)wrist.lerp(root.worldToLocal(localContact.copy(contact)).add(pawOffset),u);
+  link(foreleg,shoulder,wrist);paw.position.copy(wrist);paw.rotation.x=(1-u)*1.57;
  }
  return {root,pose,paw};
 }

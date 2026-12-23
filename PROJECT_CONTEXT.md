@@ -1,4 +1,14 @@
-# BILMAGIC Pack & Ship 2.1.5 — Graphics & Character Overhaul
+# BILMAGIC Pack & Ship 2.1.6 — Performance Stabilization (local development)
+
+Started `dev/v2.1.6-performance-stabilization` at `v2.1.5-preview.1` (`9de67ac`). [Checkpoint notes](CHECKPOINT_2.1.5.md) describe the frozen build, not this worktree. No release or save migration. Keep the player's browser profile separate from QA.
+
+December 23 working tree: compare with the **uncommitted** second pass, not the tag. The shared renderer uses the same axis arrays for building lamps and computing exact distances. A Mezzanine turn reuses only eye-position tests on the static face prefix; movement, a new map, or a canopy-state change invalidates the mask. Always pass the current static count, never the length including actors. A zero count selects the independent full path. `verification/v216-fixtures.cjs` and `verification/v216-turn.cjs` compare both shortcuts against full calculations.
+
+Pet Corner stays lazy and visit-scoped. Identical labels share materials. Procedural floor, rug and carton grain keeps the original seed sequence and surface dimensions. Low, Auto and Medium submit rigid untextured actor boxes together under the identity actors group; keep it out of the static room capture. High and Ultra retain separate material and shadow passes. Do not store the scene, GPU resources or rig objects in player data.
+
+The Canvas renderer now prepares ordinary static surface colours and lighting on entry to Mezzanine Stockroom only. It still computes fog and visibility per frame. Keep special surfaces, nearby detail, actors, outages, flashlight and disabled indirect lighting on the full path. Changes to surface lighting should be checked with `node verification/v216-lighting.cjs` and the paired benchmarks in [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md).
+
+The second pass caches only the lettering of eligible static plates, not their projected positions or lighting. Each plate can retain two canvas sizes until the warehouse changes. Rack codes, changing actor labels, very small signs and close-ups stay on the native text path. The edge gradient uses normal compositing. Check both with `node verification/v216-signs.cjs`; compare against the first 2.1.6 pass separately from the tag.
 
 Production: https://bilmagic-pack-and-ship.vercel.app/ — 2.1.5 with FPS changes. For the main change, open Menu → Pet Corner or approach the marked bay at the end of Aisle C in Warehouse 07. The active dog needs friendship 3 to high-five. The no-save Maya/Biscuit scene at `/verification/pet-corner.html?quality=auto`, [visual review](VISUAL_COMPARISON_2.1.5.html) and [technical notes](GRAPHICS_OVERHAUL_2.1.5.md) are local only.
 
@@ -6,13 +16,13 @@ Local continuation of Living Warehouse, not a new game. For renderer changes, co
 
 In Pet Center, build Mochi's friendship to 4 for Biscuit and 9 for Luna. Switch under Dog partner. One dog is active at a time; its name, badge and friendship live in `pets.dog`, with the others under the optional `kennel` in `bilmagic-companions-v2`. Do not reset the record or move purchases into it. The Locker stores each character's neckerchief with the existing look.
 
-Checkpoint: `checkpoint/v2.1.5`, based on `3f5abf8`. The pre-existing production release came from selected working files, not that base commit. Do not redeploy an older checkout. Source of truth: the checkpoint HTML and bilmagic-media, not any handoff, ZIP or concept. No build step for local play. Run `python -m http.server 4291 --bind 127.0.0.1` here. Visit `/` for the introduction or `/bilmagic-pack-and-ship.html` for the picker. Training: `?mode=training`. Classic: `/bilmagic-classic.html`.
+Checkpoint: `checkpoint/v2.1.5`, based on `3f5abf8`. The pre-existing production release came from selected working files, not that base commit. Do not redeploy an older checkout. Source of truth: the **current development working tree** (game HTML and bilmagic-media), not HEAD, a handoff, ZIP or concept. No build step for local play. Use the loopback server described in [the 2.1.6 notes](CHECKPOINT_2.1.6.md). Visit `/` for the introduction or `/bilmagic-pack-and-ship.html` for the picker. Training: `?mode=training`. Classic: `/bilmagic-classic.html`.
 
 Vanilla JS, Canvas 2D world projection, Web Audio and origin-local storage. Keep index.html identical to bilmagic-landing.html. showroom.js owns shared geometry, decor.js the landmarks, warehouse.js preview and environment, mixer.js audio. The game HTML owns simulation, collision, meshes and UI; edition.js and edition.css extend its graphics and HUD. The separate Pet Corner loads `bilmagic-media/studio/visit.js` and local Three.js modules on demand. Serve over HTTP. Don't pull the studio into the regular frame loop: the room uses its own camera and rig coordinates while the original shift is paused. WebGL 2 is required only for that visit.
 
 Career credits come from timed shifts. Do not replace legacy bill-magic-* keys, alter origin migration, or use a player's profile for testing. The v1 backup envelope also accepts version 2 extensions; existing extension records are retained on import. Keep Classic separate. No Pick Cart. Do not deploy from historical ZIPs; the historic packaging helper predates this build.
 
-GitHub: https://github.com/marldrean11-sketch/bilmagic-interactive-store.git · production branch `main`. The checkpoint's Vercel build only publishes the runtime allowlist in `verification/build-preview.cjs`. Do not promote the intermediate warehouse cache experiment. Start with [the checkpoint](CHECKPOINT_2.1.5.md), QA_REPORT.md and DEVELOPMENT_ROADMAP.md before continuing.
+GitHub: https://github.com/marldrean11-sketch/bilmagic-interactive-store.git · production branch `main`. The checkpoint's Vercel build only publishes the runtime allowlist in `verification/build-preview.cjs`. Do not promote the intermediate warehouse cache experiment. Start with [the local checkpoint](CHECKPOINT_2.1.6.md), QA_REPORT.md, PERFORMANCE_REPORT.md, CHANGELOG.md and DEVELOPMENT_ROADMAP.md before continuing.
 
 ## Review the local milestone
 

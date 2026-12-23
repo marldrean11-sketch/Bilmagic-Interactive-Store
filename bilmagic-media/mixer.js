@@ -8,7 +8,7 @@ const defaults={sound:true,music:true,soundVolume:100,musicVolume:100,petVolume:
 const audioSettings=game?.settings||{};
 const panel=document.getElementById("mix-controls"),mute=document.getElementById("mute-all");
 const video=document.getElementById("gameplay-trailer");
-const petEffects=new Set(["pet-dog","pet-cat","fetch-throw","fetch-land","fetch-return"]);
+const petEffects=new Set(["pet-dog","pet-cat","pet-eighty","fetch-throw","fetch-land","fetch-return"]);
 const landing={name:"Loading Bay",bpm:88,voice:"sine",beat:true,
   chords:[[41,53,57,60,64],[43,55,59,62,69],[40,55,59,62,67],[45,55,60,64,71]],
   motif:[2,1,3,1]};
@@ -327,6 +327,9 @@ function playEffect(name) {
         noiseSound(bus,time+offset,.14,.14,820,"bandpass");
       }
       break;
+    case "pet-eighty":
+      tone(bus,time,523,659,.12,.055,"sine");
+      tone(bus,time+.09,784,1046,.19,.045,"sine");break;
     case "pet-cat":
       for(const offset of [0,.095,.19,.285,.38]) {
         tone(bus,time+offset,59,52,.115,.08,"triangle",.022);

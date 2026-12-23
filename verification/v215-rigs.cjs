@@ -17,8 +17,9 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    for(const fine of [true,false])for(const [id,style] of Object.entries(playerCharacters)){
     const scene=new Scene(),k=workshop(scene,fine),human=crew(scene,k,id,{...style,scarf:'#ba4236',pack:'#b57627'});
     human.root.position.set(.78,.021,.18);human.root.rotation.y=-1.2;
-    for(const breed of ['mochi','biscuit','luna']){
-     const dog=companion(scene,k,breed,breed,true);dog.root.position.set(-.61,0,.05);dog.root.rotation.y=.83;
+    for(const breed of ['mochi','biscuit','luna','pip','eighty']){
+     target.y=breed==='pip'?.646:.738;
+     const dog=companion(scene,k,breed,breed,true);dog.root.position.set(breed==='pip'?-.48:-.61,0,.05);dog.root.rotation.y=.83;
      for(let i=0;i<=12;i++){
       const u=i/12;human.pose(i,u,target,1-u,i,u);dog.pose(i,u,target,u);scene.updateMatrixWorld(true);
       scene.traverse(m=>{if(!m.matrixWorld.elements.every(Number.isFinite))throw Error(`Invalid geometry for ${id} × ${breed}`)});
@@ -29,7 +30,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    }
    return gaps;
   });
-  assert.equal(samples.length,42);assert(Math.max(...samples)<.001);
+  assert.equal(samples.length,70);assert(Math.max(...samples)<.001);
   // Reopen without changing the scene origin. Check complete teardown and continuity.
   await page.evaluate(()=>{BMCompanions.bond('dog','Pet');BMCompanions.bond('dog','Treat');setRenderMode('low')});
   await page.click('#menu');const cdp=await page.context().newCDPSession(page);const checkpoints=[];
@@ -45,6 +46,6 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await page.evaluate(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)}});
   await page.click('#corner-open');await page.waitForSelector('#corner-room p');await page.click('#corner-room button');await page.waitForSelector('#corner-room',{state:'detached'});
   await page.keyboard.press('Escape');await page.click('#start-free');await page.click('#clock-in');assert(await page.evaluate(()=>active&&freePlay&&canvas.width>0));
-  assert.deepEqual(errors,[]);console.log('PASS scanner purchase, 42 contact pairs, repeated reduced-motion visits, WebGL denial and return to Free Play');
+  assert.deepEqual(errors,[]);console.log('PASS scanner purchase, 70 contact pairs, repeated reduced-motion visits, WebGL denial and return to Free Play');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

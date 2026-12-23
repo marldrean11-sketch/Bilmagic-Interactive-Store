@@ -1,3 +1,26 @@
+# 2.2 — Companion Life · Pip and Eighty
+
+- Visit Pip, Eighty or your active dog from Pet Center. Use E or tap to greet a nearby companion. Cancel before contact with X or the Cancel button.
+- Pip offers a paw and Eighty floats over for a glove bump. The helper and compass settings stay independent of visits.
+- The friendship display shows each reward. The save reader recognizes both new greetings after reload.
+- Includes the 2.1.6 renderer changes below. Hardware GPU and physical mobile validation remain open.
+
+# 2.1.6 — Performance Stabilization
+
+## December 23 — local candidate
+
+- Mezzanine reuses static facing, deck and tree occlusion decisions through camera turns. Moving eyes invalidate the mask; projection, rack detail, lighting conditions and moving geometry still update each draw.
+- Gameplay and landing previews measure nearest fixture distance from the same two lamp grids that build the visible fixtures. No lighting approximation or reduction in lamps.
+- Pet Corner shares repeated labels, blends seeded surface grain directly into opaque pixels, reuses limb direction vectors and batches moving solid boxes on the vertex-lit path. No change to the animation clock, contact targets, quality presets, unlocking or save formats.
+- Added point-light equivalence, warm turn, articulated instance and visit performance checks in `verification/v216-*.cjs`. See [measurements](PERFORMANCE_REPORT.md) and [QA](QA_REPORT.md) for scope and limitations.
+- Kept Three.js default opaque ordering after an experimental depth sort showed a repeatable orbit hitch. High-five timing and startup improved; settled FPS and slow orbit intervals remain open. [Local recovery notes](CHECKPOINT_2.1.6.md); no release, migration or Companion Life implementation.
+
+## December 22 — prior local passes
+
+- Reuse lettering on static warehouse signs as the camera turns. Apply the current lighting and fog to each sign, keep rack codes, dynamic labels and extreme sizes native, and avoid a full-view multiply blend on the vignette. `verification/v216-signs.cjs` checks reuse, contrast, light recovery and the overlay. No change to the preset or resolution policy.
+- Reuse static colour channels and normal lighting in `bilmagic-pack-and-ship.html` for Mezzanine only. Keep depth fog, detail thresholds and dynamic lighting live. No resolution, inventory, save, control or WebGL changes.
+- Add `verification/v216-lighting.cjs` to compare the shortcut with full lighting at a fixed animation tick and check which maps and lighting states use it. See `PERFORMANCE_REPORT.md` for the all-map trial and the narrower implementation.
+
 # 2.1.5 — FPS follow-up
 
 - Cache Pet Corner scenery and depth for stationary Auto/Low views, reduce texture sampling on the vertex-lit presets, and keep direct and cached fog colour consistent. No change to the resolution caps, unlocks or save format.

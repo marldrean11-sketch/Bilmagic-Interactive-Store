@@ -237,6 +237,21 @@ function rack(x,z,id,side=x<0?1:-1,floor=0,depthScale=1) {
   for(let i=rackStart;i<faces.length;i++)faces[i].rackGroup=group;
   stations.push({type:"stock",id,name:product.code+" · "+product.name,x:faceX+side*.12,z,y:floor+1.54,floor,range:2.1,rackX:x,rackDepth:4.05*depthScale});
 }
+// Each bank is a complete grid: its nearest lamp is the pair of nearest axes.
+// Share positions with the builders so the light field follows the actual lamps.
+const ceilingX=[-6,0,6],ceilingZ=[1.95,5.2,9.5,14,18.9,22.65];
+const deckX=[-5.3,1.2,6.78],deckZ=[14.75,19.3,22.25];
+function nearestAxis(value,axis) {
+  let d=Infinity;
+  for(let i=0;i<axis.length;i++)d=Math.min(d,(value-axis[i])**2);
+  return d;
+}
+function lampLevel(point) {
+  const x=point[0],z=point[2];
+  let d=nearestAxis(x,ceilingX)+nearestAxis(z,ceilingZ);
+  if(currentMap==="mezzanine")d=Math.min(d,nearestAxis(x,deckX)+nearestAxis(z,deckZ));
+  return Math.max(0,1-d/24);
+}
 function buildWarehouse() {
   const cross=currentMap==="cross-dock";
   const annex=currentMap==="power-annex";
@@ -261,9 +276,9 @@ function buildWarehouse() {
     const side=z===0?1:-1;
     surface([[x,0,z],[x+1.5,0,z],[x+1.5,ceiling,z],[x,ceiling,z]],"#5d737b",[0,0,side],{seam:true,concrete:true});
   }
-  for(const z of [1.95,5.2,9.5,14,18.9,22.65]) {
+  for(const z of ceilingZ) {
     box(0,lamps+.255,z,18,.2,.23,"#455b66");
-    for(const x of [-6,0,6]) {
+    for(const x of ceilingX) {
       box(x,lamps+.005,z,2.16,.16,.36,"#263941");
       surface([[x-.98,lamps,z-.105],[x+.98,lamps,z-.105],[x+.98,lamps,z+.105],[x-.98,lamps,z+.105]],"#fff0cd",[0,-1,0],{glow:true,lamp:true,source:true});
       fixtures.push([x,z]);
@@ -402,7 +417,7 @@ function buildMezzanine(site) {
     box(x,0,z,.25,floor-.17,.25,"#5c6d5f",true,{edges:true});
     box(x,.16,z,.276,.33,.278,"#9f864d");
   }
-  for(const z of [14.75,19.3,22.25]) for(const x of [-5.3,1.2,6.78]) {
+  for(const z of deckZ) for(const x of deckX) {
     box(x,floor-.29,z,1.56,.075,.21,"#303f34");
     surface([[x-.68,floor-.306,z-.07],[x+.68,floor-.306,z-.07],[x+.68,floor-.306,z+.07],[x-.68,floor-.306,z+.07]],
       "#e0e6c3",[0,-1,0],{glow:true,lamp:true,source:true});
@@ -572,12 +587,23 @@ function canopyTest(camera){
     return false;
   };
 }
-function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipNear) {
+// Back faces, the deck and the opaque tree core depend on the eye position,
+// not the view angles. Keep one byte per static face, never a projected point.
+let turnMask,eyeX,eyeY,eyeZ,treeActive;
+function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipNear,staticCount=0) {
   const {cy,sy,cp,sp}=camera, halfX=width/(2*focal),halfY=height/(2*focal);
   const mezz=currentMap==='mezzanine', deck=mezzanine.floor, lip=mezzanine.landing+.08;
   const below=mezz&&camera.y<deck-.2, above=mezz&&camera.y>deck;
   const slope=(deck-camera.y)/Math.max(.001,lip-camera.z);
   const concealed=mezz&&canopyTest(camera);
+  const limit=mezz?staticCount:0;
+  if(limit){
+    if(turnMask?.length!==limit)turnMask=new Uint8Array(limit);
+    if(eyeX!==camera.x||eyeY!==camera.y||eyeZ!==camera.z||treeActive!==!!concealed){
+      eyeX=camera.x;eyeY=camera.y;eyeZ=camera.z;treeActive=!!concealed;
+      turnMask.fill(0);
+    }
+  }
   let currentRack=null;
   const range=quality===0?9:quality===1?7:6;
   for(let indexInScene=0;indexInScene<faces.length;indexInScene++) {
@@ -596,18 +622,30 @@ function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipN
       }
       if(group.far?face.rackInset||face.detail:face.rackProxy)continue;
     }
-    const n=face.normal,c=face.center,dx=c[0]-camera.x,dy=c[1]-camera.y,dz=c[2]-camera.z;
-    if(n[0]*dx+n[1]*dy+n[2]*dz>=0)continue;
+    const fixed=indexInScene<limit,known=fixed?turnMask[indexInScene]:0;
+    if(known===1)continue;
+    const c=face.center,dx=c[0]-camera.x,dy=c[1]-camera.y,dz=c[2]-camera.z;
+    if(!known){
+      const n=face.normal;
+      if(n[0]*dx+n[1]*dy+n[2]*dz>=0){
+        if(fixed)turnMask[indexInScene]=1;
+        continue;
+      }
+    }
     const radius=face.radius, forward=sy*dx+cy*dz, z=forward*cp+dy*sp, far=z+radius;
     if(far<.07||face.detail&&z>radius*focal*(quality===0?.8:.37))continue;
     const x=cy*dx-sy*dz,y=dy*cp-forward*sp;
     if(Math.abs(x)>far*halfX+radius||Math.abs(y)>far*halfY+radius)continue;
-    if(concealed&&(!face.art||face.extent)&&concealed(dx,dy,dz,face.extent||radius))continue;
-    // Test the silhouette of the deck at the stair landing, not its entire bounding box.
-    if(mezz&&!face.art&&c[2]>lip){
-      if(camera.z>=lip&&(below&&c[1]-radius>deck||above&&c[1]+radius<deck-.2)&&c[2]-radius>lip)continue;
-      if(below&&c[1]>deck&&face.points.every(p=>p[2]>lip&&p[1]>=deck&&p[1]-camera.y<(p[2]-camera.z)*slope))continue;
-      if(above&&c[1]<deck-.2&&face.points.every(p=>p[2]>lip&&p[1]<=deck-.2&&p[1]-camera.y>(p[2]-camera.z)*slope))continue;
+    if(mezz&&!known){
+      let hidden=concealed&&(!face.art||face.extent)&&concealed(dx,dy,dz,face.extent||radius);
+      // Test the silhouette of the deck at the stair landing, not its entire bounding box.
+      if(!hidden&&!face.art&&c[2]>lip){
+        hidden=camera.z>=lip&&(below&&c[1]-radius>deck||above&&c[1]+radius<deck-.2)&&c[2]-radius>lip
+          ||below&&c[1]>deck&&face.points.every(p=>p[2]>lip&&p[1]>=deck&&p[1]-camera.y<(p[2]-camera.z)*slope)
+          ||above&&c[1]<deck-.2&&face.points.every(p=>p[2]>lip&&p[1]<=deck-.2&&p[1]-camera.y>(p[2]-camera.z)*slope);
+      }
+      if(fixed)turnMask[indexInScene]=hidden?1:2;
+      if(hidden)continue;
     }
     // Discard tiny artwork before sorting. Keep nearby lights and all interaction targets.
     if(face.decoration&&!face.silhouette&&radius<.33&&z>3){
@@ -618,7 +656,7 @@ function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipN
     const item=projected[index]??={face:null,points:[],pos:[0,0,0],depth:0,full:false,texture:null};
     item.face=face;item.texture=null;item.full=false;
     item.pos[0]=x;item.pos[1]=y;item.pos[2]=z;
-    const backWall=c[2]>=22.9&&camera.z<22.4&&cy>.48&&n[2]<-.85&&Math.abs(c[0]-dockStation.x)<2.4&&!mezz;
+    const backWall=!mezz&&c[2]>=22.9&&camera.z<22.4&&cy>.48&&face.normal[2]<-.85&&Math.abs(c[0]-dockStation.x)<2.4;
     const depth=(backWall?(dz*cy+(dockStation.x-camera.x)*sy)*cp:z)+(face.bias||0);
     if(face.art){
       if(z>.09){item.depth=depth;visible.push(item)}
@@ -647,7 +685,7 @@ function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipN
     if(right<0||left>width||bottom<0||top>height)continue;
     if(quality&&face.decoration&&!face.silhouette&&!face.label&&z>3&&(right-left)*(bottom-top)<(quality===2?6:2))continue;
     points.length=vertices.length;
-    const floorTile=n[1]>.95&&(face.seam||face.matte)&&(c[1]<.02||mezz&&Math.abs(c[1]-deck)<.02);
+    const floorTile=(face.seam||face.matte)&&face.normal[1]>.95&&(c[1]<.02||mezz&&Math.abs(c[1]-deck)<.02);
     item.depth=depth+(floorTile?1.45:0);
     item.full=!clipped;visible.push(item);
   }
@@ -655,8 +693,8 @@ function collectVisible(visible,camera,width,height,focal,quality,toCamera,clipN
   for(let i=visible.length;i<used;i++)projected[i].face=null;
   used=visible.length;
 }
-return {collectVisible,surface,box,plate,stripe,textureCanvas,getSurfaceTexture,floorFootprints,contactShade,getFloorTexture,carton,build(key){
-  canopy.length=0;seed=4312;currentMap=key;buildWarehouse();buildPoolStation();return dockStation;
+return {collectVisible,lampLevel,surface,box,plate,stripe,textureCanvas,getSurfaceTexture,floorFootprints,contactShade,getFloorTexture,carton,build(key){
+  turnMask=null;canopy.length=0;seed=4312;currentMap=key;buildWarehouse();buildPoolStation();return dockStation;
 }};
 };
 
@@ -927,11 +965,7 @@ function setWarehouse(key) {
   warehouseCharacters=buildWarehouseCharacters(key);
   previousPaint="";mapDirty=true;
 }
-function fixtureLevel([x,,z]) {
-  let nearest=Infinity;
-  for(const [lx,lz] of fixtures) nearest=Math.min(nearest,(x-lx)**2+(z-lz)**2);
-  return Math.max(0,1-nearest/24);
-}
+function fixtureLevel(point) {return geometry.lampLevel(point)}
 function characterRouteClear(a,b,floor,style) {
   const samples=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.2)||1;
   const radius=style.radius;

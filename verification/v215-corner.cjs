@@ -10,7 +10,8 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   const state=s=>p.waitForSelector('.bm-visit[data-state='+s+']'),leave=async()=>{await p.click('.bm-visit header button');await p.waitForSelector('#corner-room',{state:'detached'})};
   const shot=async id=>{if(process.argv[2])await p.screenshot({path:path.join(process.argv[2],id+'.jpg'),quality:94})};
   await p.goto(base);await p.click('#menu');await p.click('#corner-open');await state('locked');assert.equal(await p.getAttribute('.bm-visit','data-breed'),'mochi');assert(await p.isDisabled('#bm-five'));await leave();
-  await p.click('#pet-center-open');assert(await p.isDisabled('#pc-dog option[value=biscuit]'));
+  await p.click('#pet-center-open');
+  assert(await p.locator('#pc-dog option[value=biscuit]').evaluate(option=>option.disabled && option.matches(':disabled')));
   for(const i of [1,2,1])await p.click('.pc-actions button:nth-child('+i+')');
   await p.selectOption('#pc-dog','biscuit');assert(await p.isDisabled('.pc-actions button:nth-child(4)'));
   for(const i of [1,2])await p.click('.pc-actions button:nth-child('+i+')');

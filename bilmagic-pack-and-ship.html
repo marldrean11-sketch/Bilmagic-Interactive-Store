@@ -91,8 +91,9 @@ dialog{max-width:min(580px,calc(100vw - 26px));width:100%;max-height:calc(100dvh
  .notice.toast{box-shadow:0 10px 28px #050b0780;backdrop-filter:blur(4px);border-radius:999px;padding-inline:15px}
  .button,.utility,.picker-card{transition:background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
  .button:hover,.utility:hover,.picker-card:hover{transform:translateY(-1px);box-shadow:0 7px 16px #050b0755}
- .view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 42%,#07100924 100%);mix-blend-mode:multiply}
- @media(prefers-reduced-motion:reduce){.button,.utility,.picker-card{transition:none}.button:hover,.utility:hover,.picker-card:hover{transform:none}.view::after{mix-blend-mode:normal}}
+ /* Near-black source-over matches the old multiply falloff without sampling the moving scene. */
+ .view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 42%,#00000022 100%)}
+ @media(prefers-reduced-motion:reduce){.button,.utility,.picker-card{transition:none}.button:hover,.utility:hover,.picker-card:hover{transform:none}.view::after{background:radial-gradient(ellipse at 50% 44%,transparent 42%,#07100924 100%)}}
  @media(max-width:490px){.stats{grid-template-columns:repeat(3,1fr)}.stats strong{font-size:17px}}
 @media(max-width:560px){.coach{top:46px;left:8px;width:min(305px,calc(100% - 16px));padding:7px 8px}.coach strong{font-size:14px}.coach p{font-size:12px}.view.training .notice{bottom:146px}.stats strong.untimed{font-size:12px}}
 .touch{bottom:108px}
@@ -1446,6 +1447,9 @@ function openDailyManifest() {
 const geometry=window.BMGeometry({faces,solids,surfaceTextures,stations,floorTextures,floorTextureScale,products,warehouseMaps,inAnnexWing,fixtures,annexEastStock,annexWall,mezzanine,supplies});
 const {surface,box,plate,stripe,textureCanvas,getSurfaceTexture,floorFootprints,contactShade,getFloorTexture,carton}=geometry;
 const decorations=window.BMDecor({box,plate,surface,stripe,ctx,solids});
+const colors = new Map();
+// Only the dense holiday floor showed repeatable gains on both Auto and Medium.
+const bakeFlatLighting=key=>key==='mezzanine';
 let staticFaces=0;
 function setWarehouse(key) {
   if(currentMap===key&&staticFaces)return;
@@ -1479,10 +1483,13 @@ function setWarehouse(key) {
   if(key==="mezzanine")cameraObstacles.push({l:-9,r:9,n:mezzanine.landing,f:24,b:mezzanine.floor-.20,t:mezzanine.floor});
   cameraObstacles.push(...solids);
   staticFaces=faces.length;
+  const bakeFlat=bakeFlatLighting(key);
   const footprintsByFloor=new Map([[0,floorFootprints(0)]]);
   if(key==="mezzanine")footprintsByFloor.set(mezzanine.floor,floorFootprints(mezzanine.floor));
   for(const face of faces) {
     face.fixtureLight=fixtureLevel(face.center);
+    // Only persistent plates own a tile; rebuilding the map releases them.
+    if(face.label&&!face.rackGroup)face.signTiles=[null,null];
     BMEdition.bake(face,key);
     if(face.concrete) {
       const footprints=face.normal[1]>.95?footprintsByFloor.get(face.center[1]):null;
@@ -1492,17 +1499,21 @@ function setWarehouse(key) {
       if(bright-dim>.16)face.lightRamp={start:levels.indexOf(dim),end:levels.indexOf(bright),range:bright-dim};
     }
     if(key==="power-annex")face.annexRow=annexRowAt(face.center[0],face.center[2]);
+    // Bake only the view-independent part of ordinary, fully powered surfaces.
+    // Keep callbacks, receivers, signs, glass and lamps on the full paint path.
+    if(bakeFlat&&!face.art&&!face.shadowReceiver&&!face.label&&!face.windowPane&&!face.source) {
+      const level=surfaceIntensity(face,false,false,face.fixtureLight,face.indirect??0,0);
+      face.flatPaint={channels:rgb(face.color),level:face.emissive||face.glow?Math.max(.96,level):level,
+        edges:!!(face.edges||face.seam),print:face.stockPrint!==undefined,
+        ramp:!!face.lightRamp,material:!!face.material};
+    }
   }
   warehouseCharacters=buildWarehouseCharacters(key);
   previousPaint="";mapDirty=true;
 }
 setWarehouse("warehouse");
 
-function fixtureLevel([x,,z]) {
-  let nearest=Infinity;
-  for(const [lx,lz] of fixtures) nearest=Math.min(nearest,(x-lx)**2+(z-lz)**2);
-  return Math.max(0,1-nearest/24);
-}
+function fixtureLevel(point) {return geometry.lampLevel(point)}
 function characterRouteClear(a,b,floor,style) {
   const samples=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.2)||1;
   const radius=style.radius;
@@ -1693,7 +1704,6 @@ function updateCharacterActivities(now) {
   }
 }
 
-const colors = new Map();
 function rgb(color) {
   if(!colors.has(color)) {
     const out=color.startsWith("#")?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):color.match(/\d+/g).map(Number);
@@ -1705,7 +1715,10 @@ function rgb(color) {
 // frames, comparing all channels so changes of fog, beam or circuit stay exact.
 const shadeKeys=new Uint32Array(4096),shadeValues=new Array(4096);
 function shade(color,fog,mul,tint) {
-  const [r,g,b]=rgb(color);
+  return shadeRGB(rgb(color),fog,mul,tint);
+}
+function shadeRGB(channels,fog,mul,tint) {
+  const [r,g,b]=channels;
   const mixed=mul*(1-fog), normal=1-fog;
   const red=Math.round(Math.min(255,r*mixed+tint[0]*normal+18*fog));
   const green=Math.round(Math.min(255,g*mixed+tint[1]*normal+25*fog));
@@ -3537,6 +3550,42 @@ function drawMaterial(face,pos,focal,axes,floor,strength) {
   ctx.drawImage(image,0,0);
   ctx.restore();
 }
+function letterSign(target,label,ink) {
+  target.font="bold 37px Consolas, monospace";
+  target.textAlign="center";
+  target.textBaseline="middle";
+  target.fillStyle=ink;
+  target.fillText(label,120,29,226);
+}
+function drawSignText(face,ink,w,h) {
+  // Leave dynamic text, bin codes and close-ups at native resolution.
+  if(!face.signTiles||w>480||h>90||w<24||h<8) {
+    letterSign(ctx,face.label,ink);
+    return;
+  }
+  const wide=w>160||h>45?1:0;
+  let tile=face.signTiles[wide];
+  if(!tile||tile.label!==face.label) {
+    const mask=textureCanvas(wide?480:160,wide?90:45);
+    mask.scale(mask.canvas.width/240,mask.canvas.height/55);
+    letterSign(mask,face.label,"#fff");
+    mask.globalCompositeOperation="source-in";
+    tile=face.signTiles[wide]={mask,ink:null,label:face.label};
+  }
+  if(tile.ink!==ink) {
+    // Preserve coverage while applying the current fog, beam and circuit colour.
+    tile.mask.fillStyle=ink;
+    tile.mask.fillRect(0,0,240,55);
+    tile.ink=ink;
+  }
+  ctx.imageSmoothingQuality="medium";
+  ctx.drawImage(tile.mask.canvas,0,0,240,55);
+}
+function surfaceIntensity(face,dark,annexDark,fixtureLight,bounce,beam) {
+  const [nx,ny,nz]=face.normal;
+  const ambient=dark?(annexDark?.235:.35):currentMap==='power-annex'?.46:.66;
+  return ambient+bounce+fixtureLight*(dark?.12:.63)+ny*.16+nx*.055-nz*.05+beam-(face.contactShade??0)*(dark?.4:1);
+}
 const sceneQueue=[];
 function drawScene(now=performance.now(),characters=visibleCharacters(characterTime),camera=gameCamera()) {
   const focal=cameraFocalLength(camera);
@@ -3574,7 +3623,7 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
   const textureAxes=[[cy,-sy*sp,sy*cp],[0,cp,sp],[-sy,-cy*sp,cy*cp]];
   const lampGrade=shiftGear.flashlight;
   const beamWidth=[1.05,.76,.56][lampGrade], beamFalloff=[.103,.073,.046][lampGrade], beamOutput=[.78,1.01,1.22][lampGrade];
-  geometry.collectVisible(visible,camera,width,height,focal,quality,toCamera,clipNear);
+  geometry.collectVisible(visible,camera,width,height,focal,quality,toCamera,clipNear,staticFaces);
   visible.sort((a,b)=>b.depth-a.depth);
   // Reserve texture draws for the surfaces nearest the camera. Distant faces keep their lit base colors.
   for(let i=visible.length-1;i>=0&&(floorBudget>0||objectBudget>0);i--) {
@@ -3589,8 +3638,18 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
       if(--objectBudget===0)objectCutoff=Math.min(textureRange,pos[2]+.23);
     }
   }
+  const useBaked=bakeFlatLighting(currentMap)&&!decorDark&&!light&&optics.light;
+  const strokeRange=quality===0?7:quality===1?5:3.5;
   for(const {face,points,pos,full,texture} of visible) {
-    const [nx,ny,nz]=face.normal;
+    // Keep the same fog and painter order. Close-up detailing still uses the full path.
+    const flat=useBaked&&face.flatPaint;
+    if(flat&&!texture&&(!flat.edges||pos[2]>=strokeRange)&&(!flat.print||pos[2]>=textureRange)&&
+       (!flat.ramp||!materialLighting||pos[2]>=(flat.material?textureRange:18))) {
+      polygon(points);
+      ctx.fillStyle=shadeRGB(flat.channels,clamp((pos[2]-2)*.021,0,.73),flat.level,litTint);
+      ctx.fill();
+      continue;
+    }
     const annexDark=annexOnline<annexRowCount&&(face.annexRow??annexRowAt(face.center[0],face.center[2]))>=annexOnline;
     const dark=warehouseDark||annexDark;
     if(face.art){
@@ -3603,9 +3662,8 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
     const fixtureLight=face.fixtureLight??fixtureLevel(face.center);
     const [lx,ly,lz]=lightPose?projectFromCamera(face.center,lightPose):pos;
     const beam=light&&lz>0?Math.max(0,1-Math.hypot(lx/lz,ly/lz)*beamWidth)/(1+lz*beamFalloff):0;
-    const ambient=dark?(annexDark?.235:.35):currentMap==='power-annex'?.46:.66;
     const bounce=dark||!optics.light?0:face.indirect??0;
-    const intensity=ambient+bounce+fixtureLight*(dark?.12:.63)+ny*.16+nx*.055-nz*.05+beam*beamOutput-(face.contactShade??0)*(dark?.4:1);
+    const intensity=surfaceIntensity(face,dark,annexDark,fixtureLight,bounce,beam*beamOutput);
     const lum=face.playerAvatar?Math.min(1.12,intensity):intensity;
     const fog=clamp((Math.max(0,pos[2])-2)*(dark?.033:.021),0,.73);
     const lit=face.emissive||(face.glow&&(!dark||(!face.lamp&&!annexDark)));
@@ -3650,7 +3708,7 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
     }
     if(full&&face.stockPrint!==undefined&&pos[2]<textureRange)BMEdition.print(ctx,face,points,!dark);
     if(face.shadowReceiver&&shadows.length)drawMovingShadows(face,shadows,toCamera,focal,textureAxes,dark);
-    if((face.edges||face.seam)&&pos[2]<(quality===0?7:quality===1?5:3.5)) {
+    if((face.edges||face.seam)&&pos[2]<strokeRange) {
       ctx.strokeStyle=shade(face.color,fog,lum*(face.seam?.89:.80),tint);
       ctx.lineWidth=face.seam?.58:.7;
       ctx.stroke();
@@ -3663,11 +3721,7 @@ function drawScene(now=performance.now(),characters=visibleCharacters(characterT
       ctx.save();
       ctx.clip();
       ctx.transform((b[0]-a[0])/240,(b[1]-a[1])/240,(d[0]-a[0])/55,(d[1]-a[1])/55,a[0],a[1]);
-      ctx.font="bold 37px Consolas, monospace";
-      ctx.textAlign="center";
-      ctx.textBaseline="middle";
-      ctx.fillStyle=shade(face.ink,fog,lit?1.09:lum,tint);
-      ctx.fillText(face.label,120,29,226);
+      drawSignText(face,shade(face.ink,fog,lit?1.09:lum,tint),w,h);
       ctx.restore();
     }
   }
@@ -5022,28 +5076,37 @@ function aimedDecoration(){
 const cornerEntry=byId('corner-enter');
 let visitDialog=null;
 function atCorner(){return currentMap==='warehouse'&&player.z>19.5&&Math.abs(player.x+6.74)<1.08&&Math.cos(player.yaw)>.64}
-async function visitCorner(){
+async function visitCorner(kind='dog',onReturn){
   if(visitDialog||!window.BMCompanions||active&&currentMap!=='warehouse')return;
   const dialog=document.createElement('dialog');visitDialog=dialog;
   dialog.id='corner-room';dialog.setAttribute('aria-label','Warehouse 07 Pet Corner');
   dialog.textContent='Opening Pet Corner…';document.body.append(dialog);
   let dispose;
-  dialog.addEventListener('close',()=>{dispose?.();dialog.remove();visitDialog=null;clearHeldInputs()},{once:true});
+  dialog.addEventListener('close',()=>{dispose?.();dialog.remove();visitDialog=null;clearHeldInputs();onReturn?.()},{once:true});
   openDialog(dialog);enableAudio();
   const exit=()=>dialog.close();
   try{
     const {mount}=await import('./bilmagic-media/studio/visit.js');
     if(!dialog.open)return;
     const pets=window.BMCompanions;
-    dispose=mount(dialog,{id:playerCharacter,look:characterLook(),breed:pets.dog(),name:pets.name('dog'),badge:pets.badge('dog'),
-      reduced:reducedMotion.matches,preset:renderMode,unlocked:pets.highFiveReady(),hit(){playEffect('pet-dog');pets.bond('dog','High five')},exit});
+    const breed=kind==='dog'?pets.dog():kind==='cat'?'pip':'eighty';
+    dispose=mount(dialog,{id:playerCharacter,look:characterLook(),breed,name:pets.name(kind),badge:pets.badge(kind),
+      reduced:reducedMotion.matches,preset:renderMode,unlocked:kind!=='dog'||pets.highFiveReady(),
+      friendship:pets.friendship(kind),
+      hit(){
+        if(!dialog.open)return;
+        const gain=pets.bond(kind,{dog:'High five',cat:'Paw greeting',eighty:'Glove bump'}[kind]);
+        playEffect('pet-'+kind);
+        return gain;
+      },exit});
   }catch(error){
     console.warn('Pet Corner unavailable',error);
-    dialog.innerHTML='<p>Pet Corner needs WebGL 2 and a local web server. Your shift is unchanged.</p><button class="button">Return</button>';
+    dialog.innerHTML='<p>Pet Corner needs WebGL 2 and a local web server. Your shift is unchanged. You can still care for companions in Pet Center.</p><button class="button">Return</button>';
+    if(onReturn)dialog.querySelector('button').textContent='Back to Pet Center';
     dialog.querySelector('button').onclick=exit;
   }
 }
-byId('corner-open').addEventListener('click',visitCorner);
+byId('corner-open').addEventListener('click',()=>visitCorner());
 cornerEntry.addEventListener('click',()=>{if(active&&!ended&&!menuOpen()&&atCorner())visitCorner()});
 function use() {
   if(!active||ended||menuOpen()) return;

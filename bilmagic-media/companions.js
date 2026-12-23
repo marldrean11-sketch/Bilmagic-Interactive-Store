@@ -35,7 +35,8 @@
       const pet = save.pets?.[kind];
       return pet && validName(pet.name) && Number.isInteger(pet.friendship) && pet.friendship >= 0 && pet.friendship <= max &&
         typeof pet.badge === 'boolean' && (!pet.badge || pet.friendship >= badgeAt) &&
-        (pet.last === '' || roster[kind].actions.includes(pet.last) || (kind === 'dog' && pet.last === 'Fetch'));
+          (pet.last === '' || roster[kind].actions.includes(pet.last) || (kind === 'dog' && pet.last === 'Fetch') ||
+           (kind === 'cat' && pet.last === 'Paw greeting') || (kind === 'eighty' && pet.last === 'Glove bump'));
     });
   }
   let state = fresh(), stored = null, warning = '';
@@ -104,6 +105,7 @@
     #pet-center p{font-size:13px;margin:0;line-height:1.45}
     #pet-center .pc-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 7px}
     #pet-center .pc-gear{width:100%;margin-bottom:7px}
+    #pet-center #pc-visit:not([hidden]){display:block;width:100%;margin:8px 0 12px;background:#dcf486;color:#10372a;white-space:normal;overflow-wrap:anywhere}
     #pet-center .pc-walk:not([hidden]){display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
     #pet-center .pc-walk button{flex:1;font-size:13px;padding:5px}
     #pet-center .pc-walk small{flex-basis:100%;color:#c9dace}
@@ -138,6 +140,7 @@
           <div class="pc-actions" role="group" aria-label="Care and commands">${'<button class="button" type="button"></button>'.repeat(4)}</div>
           <button class="button pc-gear" type="button"></button>
           <label class="pc-partner">Dog partner <select id="pc-dog" style="max-width:100%;min-height:40px"></select></label>
+          <button type="button" class="button" id="pc-visit" hidden></button>
           <div class="pc-walk" role="group" aria-label="On-shift commands">
             <button class="button" type="button" data-command="follow">Follow</button>
             <button class="button" type="button" data-command="stay">Stay</button>
@@ -318,6 +321,9 @@
     $('.pc-gear').disabled = score < badgeAt;
     $('.pc-gear').textContent = pet.badge ? 'Remove sun badge' : 'Equip sun badge';
     $('.pc-helper').hidden = selected !== 'eighty';
+    const visit=$('#pc-visit');
+    visit.hidden=active&&currentMap!=='warehouse';
+    visit.textContent='Visit '+pet.name+' in Pet Corner ↗';
     $('.pc-walk').hidden = selected === 'eighty';
     const animal = warehouseCharacters.find(a=>a.style.kind===selected);
     const reason = score<2 ? 'Unlock commands at 2 friendship.' : !active || ended ? 'Start a shift to give commands.' :
@@ -382,6 +388,10 @@
     persist(); render(state.assist ? 'Compass on when equipped.' : 'Compass off. Your helper can still join you.');
   };
   launcher.onclick = () => { render(); dialog.showModal(); dialog.scrollTop = 0; startPreview(); };
+  $('#pc-visit').onclick = () => {
+    cancelAnimationFrame(raf);
+    visitCorner(selected,()=>{render();startPreview()});
+  };
   $('header button').onclick = () => dialog.close();
   $('.pc-roster').onclick = event => {
     const kind = event.target.closest('button')?.dataset.kind;
@@ -517,6 +527,7 @@
     badge:kind=>state.pets[kind]?.badge, name:kind=>state.pets[kind]?.name,
     dog:()=>state.kennel?.active||'mochi',
     highFiveReady:()=>state.pets.dog.friendship>=trickAt,
+    friendship:kind=>({score:state.pets[kind].friendship,max}),
     celebrate(){if(state.equipped&&!reducedMotion.matches)cheerUntil=characterTime+1.1},
     drawHelper,bond,command,walk
   });
